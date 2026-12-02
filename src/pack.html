@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>原型协作台 · PISEN Next MVP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ECE8DF;--card:#FFFDF8;--ink:#1A1916;--ink2:#58544C;--ink3:#938D82;--line:#DDD6C8;--line2:#C8C0B0;--p0:#E3462B;
+  --f-ui:"Geist",-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;--f-serif:"Instrument Serif","Songti SC",Georgia,serif;--f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#121210;--card:#1D1C19;--ink:#EEE9DE;--ink2:#A9A397;--ink3:#6E695F;--line:#2F2D28;--line2:#3D3A33;color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--f-ui);-webkit-font-smoothing:antialiased}
+#bar{position:fixed;left:0;right:0;top:0;height:46px;z-index:5;display:flex;align-items:center;gap:12px;padding:0 14px;background:color-mix(in srgb,var(--bg) 90%,transparent);border-bottom:1px solid var(--line);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.mk{position:relative;width:34px;height:20px;border-radius:10px;background:#0b0b0b;flex:none}
+.mk i{position:absolute;right:5px;top:6px;width:8px;height:8px;border-radius:50%;background:var(--p0);box-shadow:0 0 8px var(--p0)}
+.mk u{position:absolute;left:5px;top:8px;width:11px;height:3px;border-radius:2px;background:#555}
+#bar b{font-size:14px;font-weight:650;white-space:nowrap}
+.tabs{display:inline-flex;padding:3px;border-radius:11px;border:1px solid var(--line2);background:var(--card);gap:2px}
+.tabs button{border:0;background:transparent;border-radius:8px;padding:6px 14px;font:550 13px var(--f-ui);color:var(--ink2);cursor:pointer;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.tabs button kbd{font:500 10.5px var(--f-mono);opacity:.6}
+.tabs button.on{background:var(--ink);color:var(--card)}
+.tabs button[hidden]{display:none}
+.grow{flex:1}
+#tip{font:500 11.5px var(--f-mono);color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+iframe{position:fixed;left:0;right:0;top:46px;bottom:0;width:100%;height:calc(100% - 46px);border:0;background:var(--bg);visibility:hidden;pointer-events:none}
+iframe.on{visibility:visible;pointer-events:auto}
+@media (max-width:640px){#bar>b,#tip{display:none}.tabs button{padding:6px 10px}}
+{{COLLAB_CSS}}
+</style>
+</head>
+<body>
+<div id="bar">
+  <span class="mk"><u></u><i></i></span><b id="pname">PISEN Next MVP</b>
+  <div class="tabs" id="tabs">
+    <button data-t="proto" class="on">MVP 原型 <kbd>⌥1</kbd></button>
+    <button data-t="canvas">产品画布 <kbd>⌥2</kbd></button>
+    <button data-t="pm" id="tabPM" hidden>项目 <kbd>⌥4</kbd></button>
+  </div>
+  <span class="grow"></span>
+  <span id="tip">画布卡片点「▶ 原型」跳到原型场景 · 原型右栏点「在画布里看」跳回画布</span>
+  <div id="collab"></div>
+</div>
+<main id="pm" hidden></main>
+<iframe id="fP" class="on" title="两键交互原型"></iframe>
+<iframe id="fC" title="产品框架画布"></iframe>
+<iframe id="fD" title="设计说明"></iframe>
+<script>
+(() => {
+'use strict';
+const DOCS = {{DOCS}};
+const $ = s => document.querySelector(s);
+const F = { proto: $('#fP'), canvas: $('#fC'), doc: $('#fD') };
+let curTab = 'proto', nodes = null;
+/* 多产品（11-15）：协作服务告诉外壳这是哪个产品。1 号「磁吸背夹 3.0」照旧四个标签；
+   其它产品没有两键原型和设计说明，只留产品画布和项目，也不加载那两页 */
+const PROD = (window.BACKCLIP_SERVER && window.BACKCLIP_SERVER.product) || { name: 'PISEN Next MVP', kind: 'pisen-mvp' }, GEN = true;   // 公开版只有 PISEN Next MVP 这一个案例
+/* 11-26：kind = pisen-mvp 的产品有自己的原型（PISEN Next MVP 双端原型，mvp/），放在「原型」标签里；画布「▶ 原型」照样跳过去 */
+const MVPK = !!(PROD && PROD.kind === 'pisen-mvp');
+const OFF = new Set(MVPK ? ['doc'] : ['proto', 'doc']);
+if (PROD) { $('#pname').textContent = GEN ? PROD.name : (PROD.name || '').split(' · ')[0] || '磁吸背夹 3.0'; if (GEN) document.title = PROD.name + (MVPK ? ' · MVP 原型' : ' · 产品画布'); }
+OFF.forEach(k => { const b = $(`#tabs [data-t="${k}"]`); if (b) b.hidden = true; });
+if (MVPK) { $('#tabs [data-t="proto"]').innerHTML = 'MVP 原型 <kbd>⌥1</kbd>'; F.proto.title = 'PISEN Next MVP 双端原型'; }
+if (GEN) $('#tip').hidden = true;
+if (!OFF.has('proto')) F.proto.srcdoc = DOCS.mvp;
+F.canvas.srcdoc = DOCS.canvas;
+function tab(t) {
+  if (OFF.has(t)) t = 'canvas';
+  if (!F[t] && !(t === 'pm' && window.BACKCLIP_SERVER)) return;
+  curTab = t;
+  $('#pm').hidden = t !== 'pm';
+  for (const [k, f] of Object.entries(F)) f.classList.toggle('on', k === t);
+  if (t === 'pm' && window.__collab) window.__collab.showPM();
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  try { if (F[t]) F[t].contentWindow.focus(); } catch (e) {}
+  try { localStorage.setItem('backclip3.pack.tab', t); } catch (e) {}
+}
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) tab(b.dataset.t); });
+const KEYTAB = { Digit1: 'proto', Digit2: 'canvas', Digit3: 'doc', Digit4: 'pm' };
+addEventListener('keydown', e => { if (e.altKey && KEYTAB[e.code]) { e.preventDefault(); tab(KEYTAB[e.code]); } });
+/* 两个 iframe 之间的消息只经外壳转发，且只认这两个来源 */
+addEventListener('message', e => {
+  const from = e.source === F.proto.contentWindow ? 'proto' : e.source === F.canvas.contentWindow ? 'canvas' : e.source === F.doc.contentWindow ? 'doc' : null;
+  const d = e.data || {}; if (!from || !d.bc) return;
+  const to = w => { try { F[w].contentWindow.postMessage(d.bc === 'goScene' ? { bc: 'scene', id: d.scene } : d.bc === 'goNode' ? { bc: 'focus', id: d.id } : d, '*'); } catch (err) {} };
+  if (d.bc === 'nodes' && from === 'canvas') { nodes = d; to('proto'); }
+  if (d.bc === 'ready' && from === 'proto') { if (nodes) F.proto.contentWindow.postMessage(nodes, '*'); else try { F.canvas.contentWindow.postMessage({ bc: 'hello' }, '*'); } catch (err) {} }
+  if (d.bc === 'goScene' && (from === 'canvas' || from === 'doc')) { tab('proto'); to('proto'); }
+  if (from === 'doc') return;
+  if (d.bc === 'goNode' && from === 'proto') { tab('canvas'); to('canvas'); }
+  if (d.bc === 'tab') tab(d.tab);
+  if (window.__collab) window.__collab.onMsg(from, d);
+  if (d.bc === 'key') tab(d.tab);
+});
+/* iframe 里按 ⌥1 / ⌥2 也能切标签 */
+for (const f of Object.values(F)) f.addEventListener('load', () => {
+  try {
+    f.contentWindow.addEventListener('keydown', e => { if (e.altKey && KEYTAB[e.code]) { e.preventDefault(); e.stopImmediatePropagation(); tab(KEYTAB[e.code]); } }, true);
+  } catch (err) {}
+});
+window.__pack = { tab, F, cur: () => curTab, post: (w, msg) => { try { F[w].contentWindow.postMessage(msg, '*'); } catch (e) {} }, nodes: () => nodes };
+let start = 'proto';
+try { start = localStorage.getItem('backclip3.pack.tab') || 'proto'; } catch (e) {}
+const q = new URLSearchParams(location.search).get('tab'); if (q) start = q;
+tab(start);
+})();
+</script>
+{{COLLAB_JS}}
+</body>
+</html>

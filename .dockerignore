@@ -1,0 +1,6 @@
+*
+!Dockerfile
+!ai_proxy.py
+!server/
+!index.html
+server/__pycache__

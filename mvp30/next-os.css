@@ -1,0 +1,85 @@
+/* ============ PISEN Next MVP · 背夹屏里新加的样式（构建时收进 .os，和 3.0 的 screen.css / v4.css 同一套颜色和字号） ============ */
+/* 一条进度：白底黑勾 = 做完，空心 = 正在做 */
+.mvp-tk{display:flex;gap:6px;margin-top:16px}
+.mvp-tk span{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:14px;color:var(--t3);text-align:center;position:relative}
+.mvp-tk span::before{content:"";position:absolute;top:12px;right:calc(50% + 14px);width:calc(100% - 22px);height:2px;background:var(--ln)}
+.mvp-tk span:first-child::before{display:none}
+.mvp-tk i{width:26px;height:26px;border-radius:50%;border:2px solid #3A3833;display:flex;align-items:center;justify-content:center;font-size:16px}
+.mvp-tk .ok{color:var(--t2)}.mvp-tk .ok i{background:var(--t1);border-color:var(--t1);color:#000}.mvp-tk .ok::before{background:var(--t1)}
+.mvp-tk .cur{color:var(--t1);font-weight:600}.mvp-tk .cur i{border-color:#F39A1C;border-top-color:transparent;animation:spinS 1s linear infinite}.mvp-tk .cur::before{background:var(--t1)}
+.mvp-tk .bad{color:var(--amb);font-weight:600}.mvp-tk .bad i{border-color:var(--amb)}
+@keyframes spinS{to{transform:rotate(360deg)}}
+
+/* 配对与绑定 */
+.pa{position:absolute;inset:0;padding:64px 36px 30px}
+.pr-hd{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:600;color:var(--t2);letter-spacing:.04em}
+.pr-hd .ic{font-size:22px;color:#F39A1C}
+.pr-t{margin-top:22px;line-height:1.3}
+.pr-id{display:flex;gap:18px;align-items:center;margin-top:34px;padding:18px;border-radius:24px;background:var(--c1)}
+.pr-id small{display:block;font-size:14px;color:var(--t3);line-height:1.45}
+.pr-id b{display:block;font-size:24px;font-weight:500;letter-spacing:.04em;margin:4px 0 6px}
+.pr-q{width:112px;height:112px;flex:none;background:#fff;border-radius:14px;padding:9px}
+.pr-q svg{width:100%;height:100%;fill:#000}
+.pr-ft{position:absolute;left:36px;right:36px;bottom:34px;font-size:15px;color:var(--t3);line-height:1.5}
+.pr-spin{width:54px;height:54px;border-radius:50%;border:4px solid var(--ln);border-top-color:#F39A1C;margin:56px auto 0;animation:spinS 1s linear infinite}
+.pr-ok{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:18px;font-size:16px;color:var(--t2);text-align:center}
+.pr-ok .ic{color:var(--ok)}
+.pr-steps{margin-top:34px;display:flex;flex-direction:column;gap:14px}
+.pr-steps div{display:flex;align-items:center;gap:14px;font-size:21px;color:var(--t3)}
+.pr-steps i{width:30px;height:30px;border-radius:50%;border:2px solid #3A3833;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+.pr-steps .ok{color:var(--t2)}.pr-steps .ok i{background:var(--t1);border-color:var(--t1);color:#000}
+.pr-steps .cur{color:var(--t1);font-weight:600}.pr-steps .cur i{border-color:#F39A1C;border-top-color:transparent;animation:spinS 1s linear infinite}
+.pr-note{margin-top:46px;padding:20px 22px;border-radius:24px;background:var(--c2);animation:aUp .4s cubic-bezier(.2,.8,.2,1)}
+.pr-note small{display:block;font-size:14px;color:var(--t3)}
+.pr-note b{display:block;font-size:22px;margin-top:6px}
+.pr-note span{display:block;font-size:16px;color:var(--t2);margin-top:4px}
+.pa .acts{bottom:30px}
+
+/* 比价：三行方案 */
+.pr3 .pr-r{display:flex;align-items:center;gap:12px;margin-top:10px;padding:14px 16px;border-radius:20px;background:#000;cursor:pointer}
+.pr3 .pr-r>div{flex:1;min-width:0}
+.pr3 .pr-r b{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:600}
+.pr3 .pr-r b em{font-style:normal;font-size:12px;font-weight:700;color:#000;background:var(--t1);border-radius:6px;padding:1px 6px}
+.pr3 .pr-r small{display:block;font-size:14px;color:var(--t3);margin-top:3px}
+.pr3 .pr-r .n{font-size:26px;font-weight:500}
+.pr3 .pr-r.rec{box-shadow:inset 0 0 0 2px var(--t1)}
+.pr3 .pr-r.late{opacity:.55}
+
+/* 数字工牌 */
+.bdg{position:absolute;inset:0;padding:30px 30px 26px;display:flex;flex-direction:column}
+.bdg-k{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600;color:var(--t2)}
+.bdg-k .ic{color:#F39A1C;font-size:20px}
+.bdg-k span{margin-left:auto;font-weight:500;color:var(--t3);font-size:14px}
+.bdg-c{margin-top:16px;padding:22px 24px;border-radius:28px;background:#F4F1EA;color:#141312;position:relative;min-height:248px}
+.bdg-c small{display:block;font-size:16px;color:#6E6A62}
+.bdg-c b{display:block;font-size:44px;font-weight:700;letter-spacing:-.01em;margin:8px 0 4px}
+.bdg-q{position:absolute;right:20px;bottom:20px;width:108px;height:108px}
+.bdg-q svg{width:100%;height:100%;fill:#141312}
+.bdg-h{display:flex;align-items:center;gap:10px;margin-top:auto;font-size:17px;color:var(--t2);line-height:1.4}
+.bdg-h .ic{flex:none;font-size:24px;color:#F39A1C}
+.bdg-got{display:flex;gap:12px;align-items:center;margin-top:auto;padding:16px 18px;border-radius:22px;background:var(--c2);animation:aUp .4s cubic-bezier(.2,.8,.2,1)}
+.bdg-got .ic{flex:none;font-size:24px;color:var(--ok)}
+.bdg-got.wait .ic{color:#F39A1C}
+.bdg-got b{display:block;font-size:19px}
+.bdg-got small{display:block;font-size:14px;color:var(--t2);margin-top:3px}
+.bdg-out{padding:30px}
+.bdg-out .bdg-c.big{width:420px;min-height:330px}
+.bdg-out .bdg-c.big b{font-size:56px}
+.bdg-out .bdg-q{width:136px;height:136px}
+.bdg-out .bdg-h{margin-top:18px;justify-content:center}
+
+/* 设备与账号：三层各一行 */
+.l3{width:34px;height:34px;border-radius:50%;border:2px solid #3A3833;display:flex;align-items:center;justify-content:center;font-size:20px;flex:none}
+.l3.ok{background:var(--t1);border-color:var(--t1);color:#000}
+/* 恢复出厂：按住左键 5 秒的进度条 */
+.rst{position:relative;margin-top:18px;height:60px;border-radius:30px;background:#000;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.rst i{position:absolute;left:0;top:0;bottom:0;width:calc(var(--p) * 100%);background:var(--a)}
+.rst span{position:relative;font-size:18px;font-weight:600}
+
+/* 11-27 用户：公仔都去掉——头像、推送卡角上、页头、开机动画里的公仔位置一起收掉 */
+.hc-av.xg,.psh-pet,.hb-av,.my-av,.hd-pet,.hm-pet,.h-pet,.drop,.aod-p,.hm-rec+.hc-av.xg{display:none!important}
+.hc-m.xg{padding-left:0}
+.my-lv{display:none!important}
+/* 11-29 主页建议卡：没有公仔以后去掉「我」头像和「分身建议」，浅色卡挂在助理那句下面（左边和助理的气泡对齐；助理头像随公仔去掉了，所以不缩进），不像你自己在说话 */
+.hc-m.me.sug{margin-top:-4px}
+.hc-m.me.sug .hc-b{border-top-left-radius:8px;border-bottom-right-radius:24px}

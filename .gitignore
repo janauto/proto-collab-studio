@@ -1,0 +1,10 @@
+data/
+.env
+__pycache__/
+server/__pycache__/
+dist/
+doc/_shot.html
+server/RELEASE.json
+# 展示码：部署时才拷到服务器的 server/showcase/ 下，本机不放
+server/showcase/proto.html
+server/showcase/shots/

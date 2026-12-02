@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>磁吸背夹协作 · 登录</title>
+<style>
+:root{--bg:#ECE8DF;--card:#FFFDF8;--ink:#1A1916;--ink2:#58544C;--ink3:#938D82;--line:#DDD6C8;--line2:#C8C0B0;--p0:#E3462B;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#121210;--card:#1D1C19;--ink:#EEE9DE;--ink2:#A9A397;--ink3:#6E695F;--line:#2F2D28;--line2:#3D3A33;color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+body{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:16px;background-image:radial-gradient(circle,rgba(70,58,36,.14) 1.1px,transparent 1.35px);background-size:22px 22px}
+.c{width:min(380px,100%);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px 26px 22px;box-shadow:0 30px 60px -34px rgba(40,30,10,.5)}
+.mk{position:relative;width:44px;height:26px;border-radius:13px;background:#0b0b0b}
+.mk i{position:absolute;right:6px;top:8px;width:10px;height:10px;border-radius:50%;background:var(--p0);box-shadow:0 0 9px var(--p0)}
+h1{font:italic 400 34px/1.1 "Instrument Serif",Georgia,serif;margin:18px 0 4px}
+p{margin:0 0 20px;font-size:13px;color:var(--ink2);line-height:1.6}
+label{display:block;font-size:12.5px;color:var(--ink2);margin-bottom:12px}
+input{display:block;width:100%;margin-top:6px;height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line2);background:var(--bg);font:inherit;font-size:15px;color:var(--ink)}
+button{width:100%;height:42px;margin-top:6px;border:0;border-radius:11px;background:var(--ink);color:var(--card);font:600 14px inherit;cursor:pointer}
+.err{min-height:20px;font-size:12.5px;color:var(--p0);margin-top:10px}
+small{display:block;margin-top:14px;font-size:11.5px;color:var(--ink3);line-height:1.6}
+</style>
+</head>
+<body>
+<form class="c" id="f">
+  <div class="mk"><i></i></div>
+  <h1>Backclip 协作</h1>
+  <p>磁吸背夹 3.0 · 两键原型 + 产品画布 + 项目管理</p>
+  <label>账号<input name="username" autocomplete="username" placeholder="登录名，例如 admin" required></label>
+  <label>密码<input name="password" type="password" autocomplete="current-password" required></label>
+  <button>登录</button>
+  <div class="err" id="err"></div>
+  <small>第一次登录用管理员给的初始密码，进去后会要求改成自己的。</small>
+</form>
+<script>
+document.getElementById('f').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = new FormData(e.target), err = document.getElementById('err');
+  err.textContent = '';
+  try {
+    const B = window.BACKCLIP_BASE || '';
+    const r = await fetch(B + '/api/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: f.get('username'), password: f.get('password') }), credentials: 'same-origin' });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || '登录失败');
+    location.href = B + '/';
+  } catch (x) { err.textContent = x.message; }
+});
+</script>
+</body>
+</html>

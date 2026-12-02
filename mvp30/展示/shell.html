@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PISEN Next 展示码原型</title>
+<style>
+:root{--bg:#ECE8DF;--card:#FFFDF8;--ink:#1A1916;--ink2:#58544C;--ink3:#938D82;--line:#DDD6C8;--line2:#C8C0B0;--p0:#E3462B;--ok:#2E9E5B;--warn:#B7791F;--ai:#F39A1C;
+  --f-ui:"Geist",-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;--f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--f-ui);-webkit-font-smoothing:antialiased}
+body.pf{overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+input,textarea{font:inherit;color:inherit}
+/* 顶栏：照平台的样子 */
+#bar{position:fixed;left:0;right:0;top:0;height:46px;z-index:5;display:flex;align-items:center;gap:12px;padding:0 14px;background:rgba(236,232,223,.92);border-bottom:1px solid var(--line)}
+.mk{position:relative;width:34px;height:20px;border-radius:10px;background:#0b0b0b;flex:none}
+.mk i{position:absolute;right:5px;top:6px;width:8px;height:8px;border-radius:50%;background:var(--p0);box-shadow:0 0 8px var(--p0)}
+.mk u{position:absolute;left:5px;top:8px;width:11px;height:3px;border-radius:2px;background:#555}
+#bar>b{font-size:14px;font-weight:650;white-space:nowrap}#bar>b small{font-weight:500;color:var(--ink3);font-size:11.5px;margin-left:6px}
+.tabs{display:inline-flex;padding:3px;border-radius:11px;border:1px solid var(--line2);background:var(--card);gap:2px}
+.tabs span{border-radius:8px;padding:6px 14px;font:550 13px var(--f-ui);color:var(--ink2);white-space:nowrap}
+.tabs span.on{background:var(--ink);color:var(--card)}
+.grow{flex:1}
+.cb{border:1px solid var(--line2);background:var(--card);border-radius:9px;padding:6px 11px;font:550 12.5px var(--f-ui);white-space:nowrap}
+.cb.pri{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.cb:disabled{opacity:.45;cursor:default}
+#bShow{display:inline-flex;align-items:center;gap:7px;position:relative}
+#bShow svg{width:15px;height:15px}
+#bShow .new{position:absolute;right:-5px;top:-5px;background:var(--p0);color:#fff;font:600 9.5px/1 var(--f-ui);padding:3px 5px;border-radius:6px}
+.sync{font:500 11.5px var(--f-mono);color:var(--ink3)}
+.av{width:26px;height:26px;border-radius:50%;background:#3C5A73;color:#fff;font:600 11px/26px var(--f-ui);text-align:center}
+/* 画布底图（只是背景） */
+#bg{position:fixed;inset:46px 0 0 0;background-image:radial-gradient(var(--line2) 1px,transparent 1px);background-size:22px 22px;overflow:hidden}
+#bg .c{position:absolute;width:220px;padding:12px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:12.5px;color:var(--ink2);box-shadow:0 1px 2px rgba(0,0,0,.04)}
+#bg .c b{display:block;color:var(--ink);font-size:13.5px;margin-bottom:4px}
+
+/* 展示码面板 */
+#smBk{position:fixed;inset:46px 0 0 0;z-index:9;background:rgba(40,34,22,.16)}#smBk[hidden]{display:none}
+#sm{position:fixed;inset:58px 16px 14px;z-index:10;background:var(--card);border:1px solid var(--line2);border-radius:16px;box-shadow:0 24px 70px rgba(30,25,15,.22);display:flex;flex-direction:column;overflow:hidden}
+#sm[hidden]{display:none}
+.sm-h{display:flex;align-items:flex-start;gap:14px;padding:16px 20px 14px;border-bottom:1px solid var(--line)}
+.sm-h h2{margin:0;font-size:17px;font-weight:650}
+.sm-h p{margin:3px 0 0;color:var(--ink2);font-size:12.5px}
+.sm-h .x{margin-left:auto;border:0;background:transparent;font-size:20px;line-height:1;color:var(--ink3);padding:2px 6px}
+.sm-b{flex:1;min-height:0;display:grid;grid-template-columns:232px minmax(0,1fr) 410px}
+.sm-b>*{min-height:0;overflow:auto}
+/* 左：这个产品的展示码 */
+.sl{border-right:1px solid var(--line);padding:14px 12px;background:#FAF7F0}
+.sl h4,.se h4{margin:0 0 8px;font:600 11.5px var(--f-ui);color:var(--ink3);letter-spacing:.04em}
+.code{display:block;width:100%;text-align:left;border:1px solid transparent;background:transparent;border-radius:11px;padding:9px 10px;margin-bottom:4px}
+.code.on{background:var(--card);border-color:var(--line2);box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.code b{display:block;font-size:13.5px;font-weight:600}
+.code small{display:flex;align-items:center;flex-wrap:wrap;column-gap:6px;font-size:11.5px;color:var(--ink3);margin-top:2px}
+.st{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.st::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--line2)}
+.st.live::before{background:var(--ok)}.st.off::before{background:var(--p0)}
+.newc{width:100%;margin-top:6px;border:1px dashed var(--line2);background:transparent;border-radius:11px;padding:9px;font-size:13px;color:var(--ink2)}
+.nf{margin-top:8px;padding:10px;border:1px solid var(--line2);border-radius:11px;background:var(--card)}
+.nf label{display:block;font-size:11.5px;color:var(--ink3)}
+.nf input{width:100%;margin:4px 0 8px;padding:7px 9px;border:1px solid var(--line2);border-radius:8px;background:#fff;font-size:13px}
+.nf .row{display:flex;gap:6px}
+.sl .ex{margin-top:14px;font-size:11.5px;color:var(--ink3);line-height:1.6}
+/* 中：改内容 */
+.se{padding:16px 20px 30px}
+.blk{margin-bottom:20px}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fl{display:block;font-size:11.5px;color:var(--ink3)}
+.fl input,.fl textarea{display:block;width:100%;margin-top:4px;padding:8px 10px;border:1px solid var(--line2);border-radius:9px;background:#fff;font-size:13.5px;resize:vertical}
+.fl textarea{min-height:56px;line-height:1.5}
+.fl em{font-style:normal;color:var(--ink3)}
+.chs{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.chr{display:flex;align-items:center;gap:10px;padding:9px 10px 9px 12px;border-top:1px solid var(--line);background:#fff}
+.chr:first-child{border-top:0}
+.chr.off{background:#FAF8F3}.chr.off .tt{color:var(--ink3)}
+.chr input[type=checkbox]{width:16px;height:16px;accent-color:var(--ink)}
+.chr .nn{font:600 11.5px var(--f-mono);color:var(--ink3);width:18px}
+.chr .tt{flex:1;min-width:0;cursor:pointer}
+.chr .tt b{display:block;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chr .tt small{display:block;font-size:11.5px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.src{display:inline-block;font:500 10.5px var(--f-mono);color:#5E6B48;background:#EEF1E4;border-radius:5px;padding:1px 5px;margin-right:5px}
+.chr .ed{font-size:10.5px;color:var(--warn);margin-left:4px}
+.mv{display:flex;gap:2px}
+.mv button{border:1px solid var(--line);background:#fff;border-radius:7px;width:26px;height:26px;font-size:12px;color:var(--ink2);padding:0}
+.mv button:disabled{opacity:.35;cursor:default}
+.exb{border:0;background:transparent;color:var(--ink3);font-size:12px;padding:4px 6px}
+.chx{padding:12px 14px 14px 52px;background:#FCFAF5;border-top:1px solid var(--line);display:grid;gap:10px}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap}
+.thumbs img{height:62px;border-radius:7px;background:#000}
+.thumbs .ph{height:62px;border-radius:7px;border:2px solid #222}
+.chx .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chx .acts small{color:var(--ink3);font-size:11.5px}
+.opt{display:flex;gap:9px;align-items:flex-start;padding:7px 0;font-size:13.5px}
+.opt input{margin-top:3px;accent-color:var(--ink)}
+.opt small{display:block;color:var(--ink3);font-size:11.5px}
+.chk{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.chk li{display:flex;gap:9px;font-size:12.5px;line-height:1.5;color:var(--ink2);padding:8px 10px;border-radius:9px;background:#F6F4EE}
+.chk li i{flex:none;font-style:normal;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:11px;color:#fff;background:var(--ok);margin-top:1px}
+.chk li.w{background:#FBF3E4}.chk li.w i{background:var(--warn)}
+.chk b{color:var(--ink)}
+/* 右：手机预览 + 二维码 */
+.sp{border-left:1px solid var(--line);padding:14px 16px 16px;background:#F4F1EA;display:flex;flex-direction:column;align-items:center;gap:10px;overflow:hidden!important}
+.ph-h{width:100%;display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--ink3)}
+.ph-h button{border:0;background:transparent;color:var(--ink2);font-size:12px;padding:0}
+.phone{position:relative;flex:none;border-radius:44px;background:#111;padding:11px;box-shadow:0 18px 40px rgba(0,0,0,.18)}
+.phone .scr{position:relative;border-radius:34px;overflow:hidden;background:#F3F0E8}
+.wx{height:44px;display:flex;align-items:center;padding:0 14px;background:#EDEDED;border-bottom:1px solid #DCDCDC;font-size:14.5px;font-weight:600;color:#111}
+.wx .t{flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wx .l,.wx .r{width:44px;font-weight:400;color:#111;font-size:17px}.wx .r{text-align:right;letter-spacing:1px}
+.phone iframe{display:block;border:0;transform-origin:0 0;background:#F3F0E8}
+.pub{display:flex;gap:16px;align-items:flex-start;border:1px solid var(--line2);border-radius:14px;background:#fff;padding:14px;margin-bottom:20px}
+.qr{flex:none;width:118px;height:118px;padding:6px;border-radius:10px;background:#fff;border:1px solid var(--line)}
+.qr svg{display:block;width:100%;height:100%}
+.qr.dim{opacity:.25}
+.qr.none{display:grid;place-items:center;text-align:center;border:1.5px dashed var(--line2);color:var(--ink3);font-size:11.5px;line-height:1.5;background:#FAF8F3}
+.pub .r{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.pub .nm{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pub .nm b{font-size:15.5px;font-weight:650}
+.pill{font-size:11.5px;border-radius:999px;padding:2px 9px;background:#E4F3EA;color:#1F7A45;font-weight:600;white-space:nowrap}
+.pill.off{background:#FBE7E2;color:#B23A22}.pill.draft{background:#EFECE4;color:var(--ink2)}
+.url{font:500 11.5px var(--f-mono);color:var(--ink2);word-break:break-all;background:#F6F4EE;border-radius:7px;padding:5px 8px;align-self:flex-start;max-width:100%}
+.pub .bt{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pub .bt .lk{border:0;background:transparent;color:var(--p0);font-size:12px;padding:0 4px;margin-left:auto}
+.pub .bt .lk.re{color:var(--ok)}
+.pub .big{padding:9px 16px;border-radius:10px;border:0;background:var(--ink);color:#fff;font-weight:650;font-size:13.5px;align-self:flex-start}
+.pub .note{margin:0;font-size:11.5px;color:var(--ink3);line-height:1.55}
+.dirty{display:flex;align-items:center;gap:8px;padding:7px 8px 7px 10px;border-radius:10px;background:#FBF3E4;font-size:12.5px;color:#7A5212}
+.dirty b{font-weight:650}.dirty .cb{margin-left:auto}
+.stats{flex:none;width:190px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.stats div{background:#F6F4EE;border-radius:9px;padding:6px 8px}
+.stats div.w{grid-column:1/-1}
+.stats b{display:block;font-size:16px;font-weight:650;line-height:1.3}
+.stats small{font-size:11px;color:var(--ink3)}
+.stats .tag{grid-column:1/-1;font-size:10.5px;color:var(--ink3);line-height:1.4}
+.spin{display:inline-block;width:13px;height:13px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:6px}
+.spin.dk{border-color:rgba(0,0,0,.15);border-top-color:var(--ink)}
+@keyframes sp{to{transform:rotate(360deg)}}
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);opacity:0;transition:.25s;z-index:50;background:#1A1916;color:#fff;font-size:13px;padding:9px 16px;border-radius:10px;pointer-events:none;max-width:80vw}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* 浮层：台卡、全屏看 */
+.ov{position:fixed;inset:0;z-index:30;background:rgba(20,18,14,.55);display:grid;place-items:center;padding:20px}
+.ov[hidden]{display:none}
+.ovb{background:var(--card);border-radius:16px;padding:18px;display:flex;gap:20px;align-items:flex-start;max-height:calc(100vh - 40px);overflow:auto}
+.ovb .side{width:240px;font-size:12.5px;color:var(--ink2);line-height:1.6;display:flex;flex-direction:column;gap:8px}
+.ovb .side h3{margin:0 0 4px;font-size:15px;color:var(--ink)}
+.card{width:315px;height:444px;background:#fff;border-radius:6px;box-shadow:0 2px 14px rgba(0,0,0,.16);padding:26px 24px 20px;display:flex;flex-direction:column;color:#111;position:relative;overflow:hidden;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.card .br{font-size:10px;letter-spacing:.25em;color:#8a857a}
+.card h1{margin:6px 0 0;font-size:30px;line-height:1.1;font-weight:700}
+.card .ln{margin:8px 0 0;font-size:12.5px;line-height:1.55;color:#3b3934}
+.card .qq{margin:auto auto 0;width:170px;height:170px}
+.card .qq svg{width:100%;height:100%;display:block}
+.card .cta{margin-top:12px;text-align:center;font-size:15px;font-weight:650}
+.card .cta small{display:block;font-size:11px;font-weight:400;color:#77736a;margin-top:3px}
+.card .ft{margin-top:12px;padding-top:8px;border-top:1px solid #eee;font-size:9.5px;color:#9a958a;display:flex;justify-content:space-between}
+#full .fb{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px}
+#full iframe{border:0;border-radius:28px;background:#F3F0E8;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+#full .x{color:#fff;border:1px solid rgba(255,255,255,.4);background:transparent;border-radius:9px;padding:6px 12px;font-size:13px}
+
+/* 访客直接打开（手机上，或链接后加 #v）：只显示展示页 */
+body.visitor{overflow:auto;background:#F3F0E8}
+body.visitor>#bar,body.visitor>#bg,body.visitor>#sm,body.visitor>.ov,body.visitor>#toast{display:none!important}
+#vroot{display:none}body.visitor #vroot{display:block}
+@media print{body *{visibility:hidden!important}#card,#card .card,#card .card *{visibility:visible!important}#card{position:fixed;inset:0;background:#fff;padding:0;display:block}
+  #card .ovb{padding:0;box-shadow:none;background:#fff}#card .side{display:none}#card .card{position:fixed;left:0;top:0;width:105mm;height:148mm;border-radius:0;box-shadow:none}@page{size:105mm 148mm;margin:0}}
+@media (max-width:1280px){.sm-b{grid-template-columns:200px minmax(0,1fr) 380px}.stats{display:none}}
+</style>
+<style>{{VCSS}}</style>
+</head>
+<body class="pf">
+<div id="bar">
+  <span class="mk"><u></u><i></i></span><b>PISEN Next MVP<small>切换 ▾</small></b>
+  <div class="tabs"><span>MVP 原型 ⌥1</span><span class="on">产品画布 ⌥2</span><span>项目 ⌥4</span></div>
+  <span class="grow"></span>
+  <button class="cb" id="bShow" title="生成公开二维码：扫码看这个产品的说明书和原型"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1.5" y="1.5" width="5" height="5" rx="1"/><rect x="9.5" y="1.5" width="5" height="5" rx="1"/><rect x="1.5" y="9.5" width="5" height="5" rx="1"/><path d="M9.5 9.5h2v2h-2zM13 13h1.5M13 9.5h1.5M9.5 13.5v1"/></svg>展示码<span class="new">新</span></button>
+  <span class="sync">已同步</span><span class="av">我</span>
+</div>
+<div id="bg"></div>
+
+<div id="smBk"></div>
+<div id="sm">
+  <div class="sm-h"><div><h2>展示码 · 扫码看产品</h2><p>给这个产品生成一个公开链接和二维码：放在展示架上，微信扫一扫就能看说明书和原型，不用登录。内容从画布卡片和原型里生成，改了再发布，码不变。</p></div><button class="x" id="smX" title="关闭">×</button></div>
+  <div class="sm-b">
+    <aside class="sl" id="sl"></aside>
+    <section class="se"><div class="pub" id="pub"></div><div id="se"></div></section>
+    <section class="sp" id="sp">
+      <div class="ph-h"><span id="pvLb">手机预览 · 访客扫码后看到的</span><button id="pvFull">全屏看 ↗</button></div>
+      <div class="phone" id="phone"><div class="scr"><div class="wx"><span class="l">×</span><span class="t" id="wxT">PISEN Next</span><span class="r">···</span></div><iframe id="pv" title="展示页预览"></iframe></div></div>
+    </section>
+  </div>
+</div>
+
+<div class="ov" id="card" hidden><div class="ovb"><div class="card" id="cardV"></div>
+  <div class="side"><h3>展示架台卡 · A6</h3><div>105 × 148 mm，竖放在展示架上。打印时选「实际大小」；下载的 PNG 是 300 dpi，交给印刷也行。</div>
+    <div>码上是这个展示码的固定链接：以后改内容、发新版，印出去的卡不用换；停用后扫码会看到「已停用」。</div>
+    <button class="cb pri" id="cPrint">打印</button><button class="cb" id="cPng">下载 PNG（300 dpi）</button><button class="cb" id="cX">关闭</button></div></div></div>
+<div class="ov" id="full" hidden><div class="fb"><iframe id="fullF" title="访客视角"></iframe><button class="x" id="fullX">关闭（Esc）</button></div></div>
+<div id="toast"></div>
+<div id="vroot"></div>
+
+<script>{{CONTENT}}</script>
+<script id="vjs">{{VJS}}</script>
+<script>
+const IMG = {{IMG}};
+const KEYS = {{KEYS}};
+const QR = {{QR}};
+const QR_BASE = {{QR_BASE}};
+const PROTO = {{PROTO}};
+const SHOT_FROM = {{SHOT_FROM}};
+</script>
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clone = o => JSON.parse(JSON.stringify(o));
+const VCSS = document.querySelectorAll('style')[1].textContent, VJS = document.getElementById('vjs').textContent;
+const codes = clone(CODES0).map(c => Object.assign(c, { edits: {}, pub: c.status === 'live' ? null : null }));
+codes.forEach(c => { if (c.status !== 'draft') c.pub = snap(c); });   // 线上那一版
+let cur = codes[0], open = null, newing = false, pool = POOL.slice();
+const PKB = Math.round(new Blob([PROTO]).size / 1024), MB = `${Math.round(PKB / 102.4) / 10} MB`;
+const ENV = c => ({ IMG, KEYS, LIB: libFor(c), TRUST, LIVE, proto: () => PROTO, protoKB: PKB });
+function libFor(c) { const L = clone(LIB); for (const [k, e] of Object.entries(c.edits || {})) Object.assign(L[k], e); return L; }
+function snap(c) { return JSON.stringify({ t: c.title, l: c.line, s: c.sub, b: c.blocks, o: c.off, tr: c.trust, lv: c.live, f: c.foot, e: c.edits }); }
+const dirty = c => c.status !== 'draft' && c.pub !== snap(c);
+const toast = (t, ms = 2400) => { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), ms); };
+const nowStr = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+
+/* ---------- 二维码：服务器上生成的点阵（原型里由 make.py 用 qrcode 库预先生成） ---------- */
+function qrSVG(id, q = 4) { const m = QR[id]; if (!m) return ''; const n = m.length, N = n + 2 * q; let p = '';
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (m[y][x] === '1') p += `M${x + q} ${y + q}h1v1h-1z`;
+  return `<svg viewBox="0 0 ${N} ${N}" shape-rendering="crispEdges"><rect width="${N}" height="${N}" fill="#fff"/><path d="${p}" fill="#111"/></svg>`; }
+function qrDraw(ctx, id, x, y, size) { const m = QR[id], n = m.length, q = 4, u = size / (n + 2 * q); ctx.fillStyle = '#fff'; ctx.fillRect(x, y, size, size); ctx.fillStyle = '#111';
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) if (m[j][i] === '1') ctx.fillRect(Math.floor(x + (i + q) * u), Math.floor(y + (j + q) * u), Math.ceil(u), Math.ceil(u)); }
+const urlOf = c => QR_BASE + c.id;
+
+/* ---------- 底图画布：几张卡片当背景 ---------- */
+$('#bg').innerHTML = [['定位与验证目标', 'PISEN Next：背夹是随身入口，iPhone App 是管理中心，AI 是执行引擎。', 80, 70], ['① 钉钉会议', '提前 5 分钟在背夹提醒；点确定先回执「已接受」，再在手机打开钉钉入会。', 360, 160],
+  ['② 打车', '确认后才叫车，上车前可取消，付款在滴滴 App。', 640, 90], ['③ 价格对比', '推至少两个方案，背夹只放推荐和价格，详情在 App。', 920, 190], ['④ 数字工牌 + NFC', '对方碰一下打开名片。', 1200, 110],
+  ['录音', '左键按住 1–3 秒松开开始 / 结束，屏幕上方黄灯亮。', 220, 330], ['配对与绑定', '一台背夹只绑一个账号，以云端为准，背夹端强制。', 540, 380], ['关键动作保留用户确认', '没有 ✓ 就不执行。', 860, 420]]
+  .map(([t, d, x, y]) => `<div class="c" style="left:${x}px;top:${y}px"><b>${esc(t)}</b>${esc(d)}</div>`).join('');
+
+/* ---------- 左：展示码列表 ---------- */
+function drawList() {
+  $('#sl').innerHTML = `<h4>这个产品的展示码</h4>${codes.map(c => `<button class="code ${c === cur ? 'on' : ''}" data-id="${c.id}"><b>${esc(c.name)}</b>
+      <small><span class="st ${c.status}">${{ live: '已发布', off: '已停用', draft: '草稿' }[c.status]}</span>${c.stats ? `· 扫码 ${c.stats.scans} 次` : ''}${dirty(c) ? ' · 有改动' : ''}</small></button>`).join('')}
+    ${newing ? `<div class="nf"><label>名称（只在平台里看到，例如放在哪）<input id="nfName" value="展示架 · 深圳展会" maxlength="30"></label>
+      <div class="opt" style="padding:0 0 8px"><input type="checkbox" id="nfLive" checked><span>放互动原型<small>访客点了才加载，约 ${MB}</small></span></div>
+      <div class="row"><button class="cb pri" id="nfGo">✦ 从画布和原型生成</button><button class="cb" id="nfX">取消</button></div></div>` : `<button class="newc" id="newc">＋ 新建展示码</button>`}
+    <div class="ex">每个展示码一个固定链接。放在不同地方用不同的码，就能分开看各扫了多少次。<br>任何人扫码都能看，不用登录；只公开中间勾选的内容。</div>`;
+}
+$('#sl').addEventListener('click', e => {
+  const b = e.target.closest('.code'); if (b) { cur = codes.find(c => c.id === b.dataset.id); open = null; drawAll(true); return; }
+  if (e.target.closest('#newc')) { if (!pool.length) { toast('原型里最多再建 4 个'); return; } newing = true; drawList(); $('#nfName').select(); return; }
+  if (e.target.closest('#nfX')) { newing = false; drawList(); return; }
+  if (e.target.closest('#nfGo')) generate();
+});
+function generate() {
+  const name = ($('#nfName').value || '').trim() || '新展示码', live = $('#nfLive').checked, btn = $('#nfGo');
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span>读画布卡片和原型场景…';
+  setTimeout(() => { btn.innerHTML = '<span class="spin"></span>写成说明书口吻 · 8 节…'; }, 700);
+  setTimeout(() => {
+    const c = { id: pool.shift(), name, status: 'draft', ver: 0, at: '', stats: null, title: 'PISEN Next', line: '背夹是随身入口，iPhone App 是管理中心，AI 是执行引擎。', sub: '少搜索、少切换应用，把事情真正往前推进。',
+      blocks: ['keys', 'rec', 'ding', 'ride', 'price', 'badge', 'ai', 'pair'], off: [], trust: true, live, foot: '原型演示，功能以实际产品为准', edits: {}, pub: null };
+    codes.push(c); cur = c; newing = false; open = null; drawAll(true); toast(`生成好了：8 节，来自 8 张画布卡片和 7 个原型场景。看一眼右边，没问题就发布`, 3600);
+  }, 1600);
+}
+
+/* ---------- 中：改内容 ---------- */
+function drawEd() {
+  const c = cur, L = libFor(c), all = c.blocks.concat(c.off), keysOn = c.blocks.includes('keys');
+  const edN = Object.keys(c.edits).length;
+  $('#se').innerHTML = `
+  <div class="blk"><h4>封面</h4><div class="f2">
+    <label class="fl">名称 <em>只在平台里看到</em><input data-f="name" value="${esc(c.name)}" maxlength="30"></label>
+    <label class="fl">产品名<input data-f="title" value="${esc(c.title)}" maxlength="24"></label></div>
+    <div class="f2" style="margin-top:10px"><label class="fl">一句话 <em>来自画布「一句话定位」</em><textarea data-f="line" rows="2" maxlength="60">${esc(c.line)}</textarea></label>
+    <label class="fl">副句 <em>可以空着</em><textarea data-f="sub" rows="2" maxlength="40">${esc(c.sub)}</textarea></label></div></div>
+  <div class="blk"><h4>展示哪些功能 · ${c.blocks.length} 节 <span style="font-weight:400">（勾掉的不显示；↑↓ 排顺序；点标题改文案）</span></h4><div class="chs">
+    ${all.map(k => { const on = c.blocks.includes(k), x = L[k], i = c.blocks.indexOf(k), fr = (x.frames || []).length;
+      return `<div class="chr ${on ? '' : 'off'}" data-k="${k}"><input type="checkbox" data-on="${k}" ${on ? 'checked' : ''}><span class="nn">${on ? String(i + 1).padStart(2, '0') : '—'}</span>
+        <div class="tt" data-ex="${k}"><b>${esc(x.t)}${c.edits[k] ? '<span class="ed">改过</span>' : ''}</b><small><span class="src">画布 · ${esc(x.src[0])}</span>${esc(x.src[1])} · ${k === 'keys' ? '整机图 + 5 处标注' : fr + ' 张画面'}${x.sc ? ' · 原型场景 ' + x.sc : ''}</small></div>
+        <div class="mv"><button data-up="${k}" ${!on || i === 0 ? 'disabled' : ''} title="上移">↑</button><button data-dn="${k}" ${!on || i === c.blocks.length - 1 ? 'disabled' : ''} title="下移">↓</button></div>
+        <button class="exb" data-ex="${k}">${open === k ? '收起' : '改'}</button></div>${open === k ? chx(k, x) : ''}`; }).join('')}</div></div>
+  <div class="blk"><h4>页尾</h4>
+    <label class="opt"><input type="checkbox" data-o="trust" ${c.trust ? 'checked' : ''}><span>「它不会替你做决定」<small>两条原则，来自画布 edge-2 关键动作保留用户确认、edge-3 不把调用成功当成事情完成</small></span></label>
+    <label class="opt"><input type="checkbox" data-o="live" ${c.live ? 'checked' : ''}><span>「上手试试」：放互动原型<small>就是 MVP 原型本身，只留机身，访客点了才加载（约 ${MB}）；每节下面多一个「在原型里自己按一遍」</small></span></label>
+    <label class="fl" style="margin-top:6px">页脚小字<input data-f="foot" value="${esc(c.foot)}" maxlength="40"></label></div>
+  <div class="blk"><h4>对外之前看一眼</h4><ul class="chk" id="chk"></ul></div>`;
+  drawChk();
+}
+function drawChk() {
+  const c = cur, keysOn = c.blocks.includes('keys'), edN = Object.keys(c.edits).length, el = $('#chk'); if (!el) return;
+  el.innerHTML = `    ${keysOn ? `<li class="w"><i>!</i><span><b>键位和两颗灯的用途还没定。</b>「认识三个键」按原型现在的写（左 ✓ 右 ×、白灯 AI 在听、黄灯录音）。页脚写着「${esc(c.foot || '（空）')}」。</span></li>` : ''}
+    <li><i>✓</i><span><b>只公开这一页。</b>画布、任务、版本、内部说明（MCP 工具名、风险、还没定的事）都不在展示页里；访客看不到平台的任何其它页面。</span></li>
+    <li><i>✓</i><span><b>画面是原型截图</b>：${esc(SHOT_FROM)}。原型改了，发布前重新截一次。</span></li>
+    ${edN ? `<li class="w"><i>!</i><span><b>${edN} 节手改过文案。</b>以后画布卡片再改，这几节不会自动跟着变；想跟着变，点那一节的「按画布卡片重新生成」。</span></li>` : ''}`;
+}
+function chx(k, x) {
+  const fr = x.frames || [];
+  return `<div class="chx"><label class="fl">标题<input data-e="t" data-k="${k}" value="${esc(x.t)}" maxlength="24"></label>
+    <label class="fl">一句话<textarea data-e="one" data-k="${k}" rows="3">${esc(x.one)}</textarea></label>
+    ${x.pts ? `<label class="fl">特点 <em>一行一条，最多 3 条</em><textarea data-e="pts" data-k="${k}" rows="3">${esc(x.pts.join('\n'))}</textarea></label>` : ''}
+    <div><span class="fl">${k === 'keys' ? '整机图' : '画面 · 按顺序播，访客按亮着的键往下走'}</span><div class="thumbs" style="margin-top:5px">${k === 'keys' ? `<img src="${IMG.dev_home}" style="background:none">` : fr.map(f => `<img class="${f.ph ? 'ph' : ''}" src="${IMG[f.img]}" title="${esc(f.cap)}">`).join('')}</div></div>
+    <div class="acts"><button class="cb" data-regen="${k}">✦ 按画布卡片重新生成</button><small>依据：画布卡片「${esc(x.src[1])}」${x.sc ? '、原型场景 ' + esc(x.sc) : ''}</small></div></div>`;
+}
+$('#se').addEventListener('input', e => {
+  const t = e.target, c = cur;
+  if (t.dataset.f) { c[t.dataset.f] = t.value; if (t.dataset.f === 'name') drawList(); changed(false); return; }
+  if (t.dataset.e) { const k = t.dataset.k, ed = c.edits[k] || (c.edits[k] = {}); ed[t.dataset.e] = t.dataset.e === 'pts' ? t.value.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 3) : t.value;
+    const row = $(`.chr[data-k="${k}"] .tt b`); if (row && t.dataset.e === 't') row.innerHTML = esc(t.value) + '<span class="ed">改过</span>'; changed(false); }
+});
+$('#se').addEventListener('change', e => {
+  const t = e.target, c = cur;
+  if (t.dataset.on) { const k = t.dataset.on; if (t.checked) { c.off = c.off.filter(x => x !== k); c.blocks.push(k); } else { if (c.blocks.length === 1) { t.checked = true; toast('至少留一节'); return; } c.blocks = c.blocks.filter(x => x !== k); c.off.unshift(k); } changed(true); }
+  if (t.dataset.o) { c[t.dataset.o] = t.checked; changed(true); }
+});
+$('#se').addEventListener('click', e => {
+  const c = cur, up = e.target.closest('[data-up]'), dn = e.target.closest('[data-dn]'), ex = e.target.closest('[data-ex]'), rg = e.target.closest('[data-regen]');
+  if (up || dn) { const k = (up || dn).dataset[up ? 'up' : 'dn'], i = c.blocks.indexOf(k), j = i + (up ? -1 : 1); [c.blocks[i], c.blocks[j]] = [c.blocks[j], c.blocks[i]]; changed(true); pvGo(k); return; }
+  if (ex) { const k = ex.dataset.ex; open = open === k ? null : k; drawEd(); if (open) pvGo(k); return; }
+  if (rg) { const k = rg.dataset.regen; rg.disabled = true; rg.innerHTML = '<span class="spin dk"></span>重新生成…';
+    setTimeout(() => { delete c.edits[k]; drawEd(); changed(true); pvGo(k); toast(`按画布卡片「${LIB[k].src[1]}」重新生成了这一节（原型里换回生成的那一版）`, 3000); }, 900); }
+});
+function changed(full) { if (full) drawEd(); else drawChk(); drawList(); drawPub(); pvRender(); }
+
+/* ---------- 右：手机预览 ---------- */
+const PW = 375;
+let pvWin = null, pvScale = 1;
+function pvDoc() { return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;background:#F3F0E8}::-webkit-scrollbar{width:0}</style><style>${VCSS}</style></head><body><div id="root"></div><script>${VJS.replace(/<\/script/gi, '<\\/script')}<\/script><script>parent.__pvReady(window)<\/script></body></html>`; }
+window.__pvReady = w => { pvWin = w; pvRender(); };
+function pvSize() {   // 按右栏宽度定缩放（字要看得清），手机的高度跟着右栏撑满
+  const sp = $('#sp'), avW = sp.clientWidth - 32 - 22, avH = sp.clientHeight - 30 - 26 - 10 - 22 - 44;
+  pvScale = Math.max(.7, Math.min(1, avW / PW)); const ph = Math.max(420, Math.floor(avH / pvScale));
+  const f = $('#pv'); f.style.width = PW + 'px'; f.style.height = ph + 'px'; f.style.transform = `scale(${pvScale})`;
+  const scr = $('#phone .scr'); scr.style.width = PW * pvScale + 'px'; scr.style.height = (ph * pvScale + 44) + 'px';
+}
+function pvRender(top) { if (!pvWin) return; const y = top ? 0 : pvWin.scrollY; $('#wxT').textContent = cur.title || ' ';
+  pvWin.SV.render(pvWin.document.getElementById('root'), Object.assign({}, cur, { ver: cur.status === 'draft' ? 0 : cur.ver }), ENV(cur)); pvWin.scrollTo(0, y); }
+function pvGo(k) { if (!pvWin) return; const el = pvWin.document.getElementById('sv-' + k); if (!el) return; const nav = pvWin.document.querySelector('.snav');
+  pvWin.scrollTo({ top: el.getBoundingClientRect().top + pvWin.scrollY - (nav ? nav.offsetHeight : 0) + 1, behavior: 'smooth' }); }
+$('#pvFull').addEventListener('click', () => { const f = $('#fullF'); f.style.width = '390px'; f.style.height = Math.min(844, innerHeight - 110) + 'px';
+  f.onload = null; f.srcdoc = pvDoc().replace('parent.__pvReady(window)', 'parent.__fullReady(window)'); $('#full').hidden = false; });
+window.__fullReady = w => w.SV.render(w.document.getElementById('root'), Object.assign({}, cur, { ver: cur.status === 'draft' ? 0 : cur.ver }), ENV(cur));
+$('#fullX').addEventListener('click', () => { $('#full').hidden = true; $('#fullF').srcdoc = ''; });
+
+/* ---------- 发布 / 二维码 / 停用 ---------- */
+function drawPub() {
+  const c = cur, d = dirty(c), n = c.blocks.length, off = c.status === 'off', st = { live: '已发布', off: '已停用', draft: '草稿' }[c.status];
+  if (c.status === 'draft') {
+    $('#pub').innerHTML = `<div class="qr none">发布后<br>生成二维码</div><div class="r"><div class="nm"><b>${esc(c.name)}</b><span class="pill draft">草稿 · 还没对外</span></div>
+      <button class="big" id="pGo">发布并生成二维码</button>
+      <p class="note">发布后任何人扫码都能看右边这一页，不用登录。之后改了内容点「更新展示页」，码不变，已经印出去的不用换。</p></div>`;
+    return;
+  }
+  $('#pub').innerHTML = `<div class="qr ${off ? 'dim' : ''}">${qrSVG(c.id)}</div><div class="r">
+      <div class="nm"><b>${esc(c.name)}</b><span class="pill ${off ? 'off' : ''}">${st} · 第 ${c.ver} 版 · ${esc(c.at)}</span></div>
+      <div class="url">${esc(urlOf(c))}</div>
+      <div class="bt"><button class="cb" id="pCopy">复制链接</button><button class="cb" id="pPng">下载二维码</button><button class="cb pri" id="pCard">打印台卡</button>
+        ${off ? '<button class="lk re" id="pOn">重新启用</button>' : '<button class="lk" id="pOff">停用这个码</button>'}</div>
+      ${d && !off ? `<div class="dirty"><span><b>有改动还没发布</b> · 访客现在看到的还是第 ${c.ver} 版</span><button class="cb pri" id="pUp">更新展示页</button></div>` : ''}
+      <p class="note">${off ? '已停用：扫这个码只会看到「已停用」（右边就是）。' : `${n} 节 · ${c.live ? '带互动原型' : '不带互动原型'}。`}原型里的码已经是上线后的地址，现在扫还打不开。</p></div>
+    ${c.stats && !off ? `<div class="stats"><div><b>${c.stats.scans}</b><small>扫码次数</small></div><div><b>${c.stats.today}</b><small>今天</small></div><div class="w"><b style="font-size:13px">${c.stats.top.map(esc).join('、')}</b><small>看得最多</small></div><span class="tag">示例数据。上线后按扫码自动统计，不记访客是谁。</span></div>` : ''}`;
+}
+$('#pub').addEventListener('click', e => {
+  const c = cur, id = (e.target.closest('button') || {}).id;
+  if (id === 'pGo' || id === 'pUp') { const b = e.target.closest('button'); b.disabled = true; b.innerHTML = '<span class="spin"></span>' + (id === 'pGo' ? '发布中…' : '更新中…');
+    setTimeout(() => { c.ver = (c.ver || 0) + 1; c.at = nowStr(); c.status = 'live'; c.pub = snap(c); if (!c.stats) c.stats = null; drawAll();
+      toast(id === 'pGo' ? '发布好了：二维码生成了，可以下载或打印台卡' : `更新好了：访客扫码看到第 ${c.ver} 版，码没变`, 3000); }, 800); }
+  if (id === 'pCopy') { const u = urlOf(c); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast('链接复制好了'), () => toast(u, 4000)); }
+  if (id === 'pPng') qrPng(c);
+  if (id === 'pCard') cardOpen(c);
+  if (id === 'pOff') { if (!confirm(`停用「${c.name}」？\n停用后扫这个码只会看到「已停用」，随时可以重新启用。`)) return; c.status = 'off'; drawAll(); toast('停用了：右边手机里就是访客现在看到的'); }
+  if (id === 'pOn') { c.status = 'live'; drawAll(); toast('重新启用了'); }
+});
+function download(cv, name) { cv.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800); }, 'image/png'); }
+const fname = s => String(s).replace(/[\\/:*?"<>|\s·]+/g, '_').replace(/_+/g, '_');
+function qrPng(c) { const cv = document.createElement('canvas'); cv.width = cv.height = 1200; qrDraw(cv.getContext('2d'), c.id, 0, 0, 1200); download(cv, `展示码_${fname(c.name)}_${c.id}.png`); toast('二维码下载好了（1200 × 1200）'); }
+
+/* ---------- 台卡 ---------- */
+function cardOpen(c) {
+  $('#cardV').innerHTML = `<div class="br">PISEN 品胜</div><h1>${esc(c.title)}</h1><p class="ln">${esc(c.line)}</p>
+    <div class="qq">${qrSVG(c.id, 2)}</div><div class="cta">微信扫一扫，看 ${c.blocks.length} 个功能<small>说明书 + 原型${c.live ? '，能自己按着试' : ''}</small></div>
+    <div class="ft"><span>${esc(c.foot)}</span><span>${esc(c.id)}</span></div>`;
+  $('#card').hidden = false;
+}
+$('#cX').addEventListener('click', () => $('#card').hidden = true);
+$('#cPrint').addEventListener('click', () => window.print());
+$('#cPng').addEventListener('click', () => {
+  const c = cur, W = 1240, H = 1748, k = W / 315, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
+  const F = (w, s) => `${w} ${s * k}px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif`;
+  x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); const L = 24 * k; let y = 26 * k;
+  x.fillStyle = '#8a857a'; x.font = F(400, 10); x.textBaseline = 'top'; x.fillText('P I S E N   品 胜', L, y); y += 22 * k;
+  x.fillStyle = '#111'; x.font = F(700, 30); x.fillText(c.title, L, y); y += 40 * k;
+  x.fillStyle = '#3b3934'; x.font = F(400, 12.5); wrap(x, c.line, L, y, W - 2 * L, 19.4 * k);
+  const qs = 170 * k, qy = H - (20 + 30 + 12 + 46 + 12) * k - qs; qrDraw(x, c.id, (W - qs) / 2, qy, qs);
+  x.textAlign = 'center'; x.fillStyle = '#111'; x.font = F(650, 15); x.fillText(`微信扫一扫，看 ${c.blocks.length} 个功能`, W / 2, qy + qs + 12 * k);
+  x.fillStyle = '#77736a'; x.font = F(400, 11); x.fillText('说明书 + 原型' + (c.live ? '，能自己按着试' : ''), W / 2, qy + qs + 34 * k);
+  x.fillStyle = '#eee'; x.fillRect(L, H - 40 * k, W - 2 * L, 2); x.fillStyle = '#9a958a'; x.font = F(400, 9.5); x.textAlign = 'left'; x.fillText(c.foot, L, H - 32 * k); x.textAlign = 'right'; x.fillText(c.id, W - L, H - 32 * k);
+  download(cv, `展示架台卡_A6_${fname(c.name)}.png`); toast('台卡下载好了（A6 · 300 dpi）');
+});
+function wrap(x, t, l, y, w, lh) { let line = ''; for (const ch of t) { if (x.measureText(line + ch).width > w) { x.fillText(line, l, y); y += lh; line = ch; } else line += ch; } if (line) x.fillText(line, l, y); }
+
+/* ---------- 打开 / 关闭面板 ---------- */
+$('#bShow').addEventListener('click', () => { $('#sm').hidden = $('#smBk').hidden = false; pvSize(); });
+$('#smX').addEventListener('click', () => $('#sm').hidden = $('#smBk').hidden = true);
+$('#smBk').addEventListener('click', () => $('#smX').click());
+addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('#full').hidden) $('#fullX').click(); else if (!$('#card').hidden) $('#cX').click(); } });
+addEventListener('resize', () => { if (!document.body.classList.contains('visitor')) pvSize(); });
+function drawAll(top) { drawList(); drawEd(); drawPub(); pvRender(top); }
+
+/* ---------- 手机上直接打开（或 #v）：就是访客看到的那一页 ---------- */
+if (matchMedia('(max-width: 700px)').matches || /^#v/.test(location.hash)) {
+  document.body.className = 'visitor';
+  const c = codes[0]; SV.render($('#vroot'), c, ENV(c));
+} else {
+  drawList(); drawEd(); drawPub(); pvSize(); $('#pv').srcdoc = pvDoc();
+}
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+services:
+  backclip:
+    build:
+      context: .
+      args:
+        BASE: ${BACKCLIP_BASE:-python:3.12-slim}
+    image: backclip-collab:0.1
+    container_name: backclip-collab
+    restart: unless-stopped
+    ports:
+      - "${BACKCLIP_BIND:-0.0.0.0}:${BACKCLIP_PORT:-8080}:8080"   # 前面有 nginx 时 BACKCLIP_BIND=127.0.0.1，只让 nginx 访问
+    environment:
+      BASE_PATH: ${BACKCLIP_BASE_PATH:-}   # 挂在子路径下时如 /backclip
+    env_file:
+      - .env            # 里面放 ANTHROPIC_API_KEY=…（只在服务器上，不进仓库）
+    volumes:
+      - ./data:/data    # 账号、画布版本、任务、动态都在这里（SQLite）；初始密码在 data/initial_passwords.txt

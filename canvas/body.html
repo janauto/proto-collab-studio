@@ -1,0 +1,127 @@
+<body>
+<div id="vp">
+  <div id="world">
+    <div id="overlay"></div>
+    <svg id="edges" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div id="labels"></div>
+    <div id="items"></div>
+  </div>
+</div>
+
+<header id="top">
+  <div class="brand chrome"><div class="mk"><i></i></div><div><b>磁吸背夹 3.0 · 产品框架画布 <em class="dft">v0.3</em></b><small id="save">11-10 两键口径</small></div></div>
+  <div class="views chrome" id="views">
+    <button data-mode="tree" class="on">脑图<kbd>1</kbd></button>
+    <button data-mode="lane">优先级泳道<kbd>2</kbd></button>
+    <button data-mode="matrix">可行 × 合理<kbd>3</kbd></button>
+  </div>
+  <div class="flt chrome" id="flt"><span>显示</span>
+    <button class="fc on P0" data-p="P0">P0</button><button class="fc on P1" data-p="P1">P1</button><button class="fc on P2" data-p="P2">P2</button><button class="fc on TBD" data-p="TBD">待定</button><button class="fc on CUT" data-p="CUT">砍掉</button>
+  </div>
+  <div class="grow"></div>
+  <div class="tools chrome">
+    <a class="tb" href="磁吸背夹3.0_两键交互原型.html" data-nav="proto" title="切到两键交互原型（⌥1）"><svg viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg><span class="tl">两键原型</span></a>
+    <button class="tb ai" id="bAI" title="用 AI 生成界面和节点（A）"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg><span class="tl">AI 生成</span></button>
+    <div class="sepv"></div>
+    <button class="tb" id="bLib" title="版型库"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="7" height="11" rx="2"/><rect x="13" y="3" width="7" height="7" rx="2"/><rect x="13" y="12" width="7" height="9" rx="2"/><rect x="4" y="16" width="7" height="5" rx="2"/></svg><span class="tl">版型库</span></button>
+    <button class="tb" id="bMat" title="素材：每一轮设计出来的方案，按使用顺序放着"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="4.5" rx="1.5"/><rect x="4" y="10.5" width="16" height="4.5" rx="1.5"/><rect x="4" y="17" width="10" height="3.5" rx="1.5"/></svg><span class="tl">素材</span></button>
+    <button class="tb" id="bAdd" title="加节点（Tab）"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="tl">节点</span></button>
+    <button class="tb" id="bSketch" title="画原型草图（K）：选中功能卡再点，草图会排在它旁边"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M9 7h6M9 10.5h4M9 15h6"/></svg><span class="tl">草图</span></button>
+    <button class="tb" id="bNote" title="加便签（N）"><svg viewBox="0 0 24 24"><path d="M5 4h14v10l-5 6H5z"/><path d="M14 20v-6h5"/></svg><span class="tl">便签</span></button>
+    <button class="tb" id="bLink" title="连线（L）"><svg viewBox="0 0 24 24"><path d="M5 18c4 0 4-12 9-12h5"/><path d="M16 3l3 3-3 3"/></svg><span class="tl">连线</span></button>
+    <button class="tb" id="bTidy" title="整理脑图"><svg viewBox="0 0 24 24"><path d="M4 6h6M4 12h10M4 18h7M17 9l3 3-3 3"/></svg><span class="tl">整理</span></button>
+    <button class="tb" id="bArr" title="把自由节点按关联排到自由区（G）"><svg viewBox="0 0 24 24"><rect x="3" y="14" width="7" height="7" rx="2" stroke-dasharray="3 2"/><rect x="14" y="14" width="7" height="7" rx="2" stroke-dasharray="3 2"/><path d="M6.5 10V5h11v5"/></svg><span class="tl">排列</span></button>
+    <div class="sepv"></div>
+    <button class="tb" id="bUndo" title="撤销（⌘Z）"><svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5"/><path d="M4 12h10a6 6 0 0 1 0 12h-2" transform="translate(0 -6)"/></svg></button>
+    <button class="tb" id="bMore" title="导出与更多"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></button>
+  </div>
+</header>
+
+<div class="menu chrome" id="menu">
+  <button data-act="exportJSON">导出画布（JSON）<small>备份 / 发给同事</small></button>
+  <button data-act="importJSON">导入画布（JSON）</button>
+  <button data-act="exportMD">导出大纲（Markdown）<small>贴进 PRD</small></button>
+  <button data-act="exportPNG">批量导出图片（PNG）<small>草图、屏幕、卡片，多张打成 zip</small></button>
+  <hr>
+  <button data-act="layout">切换排版：结构图 ⇄ 左右脑图</button>
+  <button data-act="theme">切换浅色 / 深色</button>
+  <button data-act="help">快捷键与说明<small>?</small></button>
+  <hr>
+  <button data-act="mergeSeed">并入 11-11 基线更新<small>只加新卡、更新改过口径的卡，可撤销</small></button>
+  <button data-act="reset">恢复会议基线<small>会清掉本机改动</small></button>
+</div>
+<input type="file" id="fileIn" accept=".json,application/json" hidden>
+
+<aside id="lib" class="chrome">
+  <div class="pn-h"><b>版型库</b><button class="x" data-close="lib">×</button></div>
+  <div class="pn-b" id="libBody"></div>
+</aside>
+
+<aside id="mat" class="chrome">
+  <div class="pn-h"><b>素材 · 设计方案</b><button class="x" data-close="mat">×</button></div>
+  <div class="pn-b" id="matBody"></div>
+</aside>
+
+<aside id="ai" class="chrome">
+  <div class="pn-h"><b>✦ AI 生成节点</b><button class="x" data-close="ai">×</button></div>
+  <div class="pn-b" id="aiBody">
+    <div class="pn-tip">用 AI 生成（模型见上面的连接状态）：<b>以界面为主</b>，每屏附一张交互说明卡；也可以只生成交互节点。结果先放进自由区，不动主线、不影响原型。想改已有的某一屏：选中那一屏，在右侧面板「✦ 用 AI 改这一屏」。</div>
+    <label class="fl"><span>生成什么</span><div class="segc" id="aiMode"><button data-v="ui">界面（主）</button><button data-v="node">交互节点</button></div></label>
+    <div class="ai-st" id="aiSt"><i></i><span>还没连接</span><button class="ib" id="aiTest">测试连接</button></div>
+    <label class="fl"><span>本机代理地址<em>密钥只在代理里，不进这个文件</em></span><input type="text" id="aiUrl"></label>
+    <label class="fl"><span>参考</span><div id="aiFocus"></div></label>
+    <label class="fl"><span>想要什么节点？<em>⌘ Enter 生成</em></span><textarea id="aiAsk" rows="4" placeholder="例如：围绕「会议录音」补 3 个第一版就能做的小功能"></textarea></label>
+    <div class="chips" id="aiPresets"></div>
+    <label class="fl"><span>数量</span><div class="segc" id="aiN"></div></label>
+    <button class="ib pri" id="aiGo" style="width:100%;height:40px">✦ 生成界面</button>
+    <div id="aiOut"></div>
+    <div class="in-note">代理没开时：在原型目录的终端里运行 <code>./ai_proxy.sh</code>。生成的节点带「✦ AI」标签，能改、能删、能 ⌘Z 撤销。</div>
+  </div>
+</aside>
+
+<aside id="insp" class="chrome">
+  <div class="pn-h"><span class="in-type" id="inType">—</span><button class="x" data-close="insp">×</button></div>
+  <div class="pn-b" id="inBody"></div>
+</aside>
+
+<div id="zoom" class="chrome">
+  <button class="tb" id="zOut" title="缩小（-）">−</button>
+  <span id="zl">100%</span>
+  <button class="tb" id="zIn" title="放大（+）">＋</button>
+  <button class="tb" id="zFit" title="适配全部（0）"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+</div>
+
+<div id="legend" class="chrome"></div>
+<div id="toast"></div>
+
+<div id="help"><div class="chrome">
+  <h2>How to use</h2>
+  <p>这是一张可编辑的无限画布：功能按 P0 / P1 / P2 管理，每张功能卡都带「合理性 × 可行性」第一性评估和证据等级；右侧的屏幕是 3.25 寸（60 × 75，4:5）背夹的版型，点屏幕切换状态。改动自动存在本机浏览器里，换电脑或发给同事请用「导出画布（JSON）」。</p>
+  <h3>画布</h3>
+  <div class="kt">
+    <kbd>拖空白处</kbd><span>平移（也可按住空格拖、触控板双指滑）</span>
+    <kbd>⌘ / Ctrl + 滚轮</kbd><span>缩放（触控板双指捏合同理；普通鼠标滚轮直接缩放）</span>
+    <kbd>0</kbd><span>适配全部</span>
+    <kbd>1 / 2 / 3</kbd><span>脑图 / 优先级泳道 / 可行 × 合理 四象限</span>
+    <kbd>双击空白处</kbd><span>新建便签</span>
+  </div>
+  <h3>卡片</h3>
+  <div class="kt">
+    <kbd>单击</kbd><span>选中，右侧面板编辑全部字段</span>
+    <kbd>双击</kbd><span>直接改标题 / 便签内容（Enter 确认，Esc 取消）</span>
+    <kbd>拖动</kbd><span>移动（连同子节点与版型）；按住 ⌥/Alt 只移动自己</span>
+    <kbd>Tab</kbd><span>加子节点</span>
+    <kbd>Enter</kbd><span>加同级节点</span>
+    <kbd>Delete</kbd><span>删除（可撤销）</span>
+    <kbd>L</kbd><span>从选中卡片拉一条关联线，再点目标卡片</span>
+    <kbd>U</kbd><span>加一个自由节点（不挂主线、不影响原型）</span>
+    <kbd>G</kbd><span>把自由节点按关联排到自由区</span>
+    <kbd>A</kbd><span>打开 ✦ AI 生成（用 Claude 生成新节点）</span>
+    <kbd>⌘Z / ⇧⌘Z</kbd><span>撤销 / 重做</span>
+  </div>
+  <h3>泳道与四象限</h3>
+  <p>泳道里把卡片拖到另一列 = 改优先级。四象限的位置由评分算出：合理性 = 用户价值 60% + 使用频次 40%；可行性 = 技术把握 60% + 硬件代价（反向）40%；两项都 ≥ 60 为「先做」。</p>
+  <h3>证据等级</h3>
+  <p>五格成熟度：实机验证 ▮▮▮▮▮ · 固件已有 ▮▮▮▮ · POC 验证 ▮▮▮ · 链路待定 ▮▮ · 未验证 ▮。「固件已有」指源码里有、未必在样机上验收过。</p>
+  <p style="margin-top:18px"><button class="ib pri" data-close="help">知道了</button></p>
+</div></div>

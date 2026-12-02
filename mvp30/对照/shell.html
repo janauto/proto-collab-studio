@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PISEN Next MVP 改版对照</title>
+<style>
+:root{color-scheme:light;--bg:#ece8e1;--card:#fbfaf7;--ink:#1d1c1a;--mute:#6f6a63;--line:#ddd7ce;--old:#c8553d;--new:#2f8a57;--navw:264px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,"PingFang SC","Helvetica Neue",sans-serif}
+body{display:grid;grid-template-columns:var(--navw) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);height:100vh;overflow:hidden}
+body.nonav{grid-template-columns:minmax(0,1fr)}
+body.nonav nav{display:none}
+header{grid-column:1/-1;grid-row:1;display:flex;align-items:center;gap:10px;padding:9px 16px;border-bottom:1px solid var(--line);background:var(--card);min-width:0}
+header h1{font-size:16px;margin:0;font-weight:650;white-space:nowrap}
+header .sub{color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.seg{display:flex;background:#e6e1d9;border-radius:9px;padding:3px;gap:2px;flex:none}
+.seg button{border:0;background:transparent;padding:5px 10px;border-radius:7px;font:inherit;font-size:13px;color:var(--mute);cursor:pointer;white-space:nowrap}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;height:32px;padding:0 11px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap;flex:none;color:var(--ink)}
+.btn:hover:not(:disabled){border-color:#bdb5aa}
+.btn:disabled{opacity:.4;cursor:default}
+#navT.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.zoom{display:flex;align-items:center;height:32px;border:1px solid var(--line);border-radius:8px;background:#fff;flex:none}
+.zoom button{border:0;background:transparent;font:inherit;font-size:17px;line-height:1;width:30px;height:30px;cursor:pointer;color:var(--ink)}
+.zoom button:disabled{opacity:.3;cursor:default}
+.zoom #zVal{width:auto;min-width:50px;padding:0 4px;font-size:13px;font-variant-numeric:tabular-nums;color:var(--mute)}
+.zoom #zVal:not(:disabled):hover{color:var(--ink)}
+nav{grid-column:1;grid-row:2;display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line)}
+nav .list{flex:1;min-height:0;overflow:auto;padding:4px 8px 16px}
+nav .g{font-size:12.5px;color:var(--mute);margin:12px 8px 3px;letter-spacing:.04em}
+nav button{display:flex;gap:8px;width:100%;text-align:left;border:0;background:transparent;padding:6px 8px;border-radius:8px;font:inherit;font-size:14px;line-height:1.4;color:var(--ink);cursor:pointer}
+nav button i{font-style:normal;color:var(--mute);min-width:20px;font-variant-numeric:tabular-nums}
+nav button:hover{background:#e4dfd6}
+nav button.on{background:var(--ink);color:#fff}
+nav button.on i{color:#cfc9bf}
+nav .keys{border-top:1px solid var(--line);padding:10px 14px 12px;font-size:12.5px;color:var(--mute);line-height:1.75}
+kbd{font:12px ui-monospace,Menlo,monospace;background:#fff;border:1px solid var(--line);border-radius:4px;padding:0 4px;color:var(--ink)}
+main{grid-column:-2;grid-row:2;display:flex;flex-direction:column;min-width:0;min-height:0;padding:12px 16px;gap:10px}
+.cap{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.cap h2{margin:0 0 6px;font-size:16px;font-weight:650}
+.cap h2 small{font-weight:400;color:var(--mute);font-size:13px;margin-left:8px}
+.row{display:grid;grid-template-columns:46px 1fr;gap:4px 10px;font-size:14px;line-height:1.55}
+.row b{font-weight:600;font-size:12.5px;border-radius:5px;text-align:center;height:21px;line-height:19px;margin-top:1px}
+.row b.o{color:var(--old);border:1px solid var(--old)}
+.row b.n{color:var(--new);border:1px solid var(--new)}
+.row p{margin:0}
+.look{color:var(--mute);font-size:13px;margin-top:4px}
+.panes{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pane{position:relative;min-width:0;min-height:0;display:flex}
+.box{flex:1;position:relative;min-width:0;min-height:0;overflow:hidden;border-radius:12px;border:1px solid var(--line);background:#e8e3db}
+.pane.o .box{border-top:3px solid var(--old)}.pane.n .box{border-top:3px solid var(--new)}
+.box.zoomed{overflow:auto}
+.clip{position:absolute;overflow:hidden}
+.clip iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:transparent}
+.tag{position:absolute;left:9px;top:10px;z-index:2;color:#fff;font-size:12.5px;font-weight:600;padding:1px 8px;border-radius:6px;pointer-events:none}
+.pane.o .tag{background:var(--old)}.pane.n .tag{background:var(--new)}
+.busy{position:absolute;right:10px;top:10px;z-index:2;font-size:12.5px;color:var(--mute);background:rgba(255,255,255,.85);padding:2px 8px;border-radius:6px;display:none;pointer-events:none}
+.pane.run .busy{display:block}
+@media (max-width:1360px){header .sub{display:none}}
+</style></head><body>
+<header><button class="btn on" id="navT" title="收起 / 展开左边的目录，收起后两边画面更大">目录</button>
+  <h1>PISEN Next MVP · 改版对照</h1><span class="sub">{{LABELS}}</span>
+  <div class="seg" id="seg"><button data-f="auto" class="on">按这一条</button><button data-f="dev">背夹</button><button data-f="both">背夹 + 手机</button><button data-f="phone">手机</button><button data-f="full">完整原型</button></div>
+  <div class="zoom" title="放大后两边一起滚动，会先对准框出来的字"><button id="zOut" aria-label="缩小">−</button><button id="zVal" title="点一下回到适合大小">适合</button><button id="zIn" aria-label="放大">+</button></div>
+  <button class="btn" id="prev">上一条</button><button class="btn" id="next">下一条</button><button class="btn" id="again">重放</button></header>
+<nav><div class="list" id="nav"></div>
+  <div class="keys">点进某一边的原型后：<kbd>空格</kbd> 左键 ✓（按住录音）、<kbd>Enter</kbd> 右键 ×、<kbd>A</kbd> 侧边 AI 键。<br>在这一页：<kbd>↑</kbd> <kbd>↓</kbd> 换一条，<kbd>+</kbd> <kbd>−</kbd> 放大缩小，<kbd>0</kbd> 回到适合。<br>红框是原来的字，绿框是现在的。</div></nav>
+<main>
+  <div class="cap" id="cap"></div>
+  <div class="panes">
+    <div class="pane o" id="po"><div class="box" id="bo"><div class="clip" id="co"><iframe id="fo" title="改之前的原型"></iframe></div></div><span class="tag" title="{{OLD}}">原来</span><span class="busy">正在切到这一步…</span></div>
+    <div class="pane n" id="pn"><div class="box" id="bn"><div class="clip" id="cn"><iframe id="fn" title="现在的原型"></iframe></div></div><span class="tag" title="{{NEW}}">现在</span><span class="busy">正在切到这一步…</span></div>
+  </div>
+</main>
+<script type="application/octet-stream" id="b64o">{{OLD_B64}}</script>
+<script type="application/octet-stream" id="b64n">{{NEW_B64}}</script>
+<script>
+{{STOPS}}
+(() => {
+  const $ = id => document.getElementById(id), KS = ['o', 'n'];
+  const dec = id => new TextDecoder().decode(Uint8Array.from(atob($(id).textContent.trim()), c => c.charCodeAt(0)));
+  const SRC = { o: dec('b64o'), n: dec('b64n') };
+  const F = { o: $('fo'), n: $('fn') }, B = { o: $('bo'), n: $('bn') }, C = { o: $('co'), n: $('cn') }, P = { o: $('po'), n: $('pn') };
+  /* 原型自己会按窗口高度把背夹缩到 0.6 左右（给它的左右栏留地方），这里左右栏都藏了，
+     就把它的缩放钉回 1：背夹按原尺寸画，手机放到 1.25 倍（和实物比例差不多，手机上的字也不至于太小），
+     再由这一页按两边格子的大小统一缩放一次，只缩这一次。 */
+  const LAY = { compact: [1400, 1200], full: [1600, 1060] };
+  const M = 18, CAP = 1.3, ZS = [1, 1.25, 1.5, 2, 2.5, 3];
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  let cur = 0, run = 0, mode = 'auto', zi = 0, BB = null, S = 1;
+  const focusOf = () => mode === 'auto' ? (STOPS[cur].focus || 'both') : mode;
+  const CSS = f => f === 'full' ? '' : `body>:not(#pt):not(script):not(style),#left,#right,#stage>.klab,#hint,#posture,#stage>.tools,#chan,#chanT,#phCap{display:none!important}
+    :root{--s:1!important;--ps:1.25!important}
+    #pt{display:block!important;padding:40px!important}#stage{gap:0!important}#devRow{gap:24px!important;flex-wrap:nowrap!important}
+    html,body{overflow:hidden!important;background:transparent!important}
+    .ip .sec{display:block!important;padding-top:0!important;border-top:0!important}   /* 原型页底说明的 .sec 样式漏进了手机（窗口宽于 860 才会出现），这里先挡住 */
+    ${f === 'dev' ? '#phCol{display:none!important}' : ''}${f === 'phone' ? '#devWrap{display:none!important}' : ''}`;
+  const HL = `.cmp-o{outline:3px solid #c8553d!important;outline-offset:3px;border-radius:6px}.cmp-n{outline:3px solid #2f8a57!important;outline-offset:3px;border-radius:6px}`;
+
+  /* 要装进格子的范围：背夹机身 + 手机外壳，四周留一点给侧键和红绿框 */
+  function bbox(k) {
+    const f = focusOf(); if (f === 'full') return [0, 0, ...LAY.full];
+    const d = F[k].contentDocument; if (!d || !d.getElementById('pt')) return null;
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    const add = e => { if (!e) return; const r = e.getBoundingClientRect(); if (!r.width || !r.height) return;
+      x0 = Math.min(x0, r.left); y0 = Math.min(y0, r.top); x1 = Math.max(x1, r.right); y1 = Math.max(y1, r.bottom); };
+    if (f !== 'phone') { add(d.getElementById('dev')); const w = d.getElementById('devWrap'); if (w && w.classList.contains('dock')) add(w); }
+    if (f !== 'dev') add(d.getElementById('phone'));
+    return x1 > x0 ? [x0 - M, y0 - M, x1 - x0 + 2 * M, y1 - y0 + 2 * M] : null;
+  }
+  /* 机身和手机的投影比装进格子的范围大，画布多留 SH 让投影自然淡出，不在框边上切出一道印子 */
+  const SH = 90; let G = null;
+  function fitAll() {
+    const f = focusOf(), bs = KS.map(bbox).filter(Boolean);
+    if (bs.length) {
+      const x0 = Math.min(...bs.map(b => b[0])), y0 = Math.min(...bs.map(b => b[1]));
+      const x1 = Math.max(...bs.map(b => b[0] + b[2])), y1 = Math.max(...bs.map(b => b[1] + b[3]));
+      BB = [x0, y0, x1 - x0, y1 - y0];
+    }
+    if (!BB) return;
+    const [bx, by, bw, bh] = BB, W = B.o.clientWidth, H = B.o.clientHeight, [lw, lh] = LAY[f === 'full' ? 'full' : 'compact'];
+    const sf = f === 'full' ? W / bw : Math.min(CAP, W / bw, H / bh);
+    S = sf * ZS[zi];
+    const cw = bw * S, ch = bh * S, L = Math.max(0, (W - cw) / 2), T = f === 'full' ? 0 : Math.max(0, (H - ch) / 2);
+    const ex = Math.max(0, bx - SH), ey = Math.max(0, by - SH), ex1 = Math.min(lw, bx + bw + SH), ey1 = Math.min(lh, by + bh + SH);
+    const zoomed = cw > W + 1 || ch > H + 1;
+    G = { L, T, cw, ch };
+    KS.forEach(k => {
+      const c = C[k], fr = F[k];
+      c.style.width = (ex1 - ex) * S + 'px'; c.style.height = (ey1 - ey) * S + 'px';
+      c.style.left = L - (bx - ex) * S + 'px'; c.style.top = T - (by - ey) * S + 'px';
+      fr.style.width = lw + 'px'; fr.style.height = lh + 'px';
+      fr.style.left = -ex * S + 'px'; fr.style.top = -ey * S + 'px'; fr.style.transform = `scale(${S})`;
+      B[k].classList.toggle('zoomed', zoomed);
+      if (!zoomed) { B[k].scrollLeft = 0; B[k].scrollTop = 0; }
+    });
+    $('zVal').textContent = zi ? Math.round(ZS[zi] * 100) + '%' : '适合';
+    $('zOut').disabled = $('zVal').disabled = zi === 0; $('zIn').disabled = zi === ZS.length - 1;
+  }
+  /* 放大后：两边对准框出来的字（没有框就不动） */
+  function aim() {
+    if (!B.o.classList.contains('zoomed') || !BB) return false;
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    KS.forEach(k => { const d = F[k].contentDocument; d && d.querySelectorAll('.cmp-o,.cmp-n').forEach(e => { const r = e.getBoundingClientRect();
+      if (!r.width) return; x0 = Math.min(x0, r.left); y0 = Math.min(y0, r.top); x1 = Math.max(x1, r.right); y1 = Math.max(y1, r.bottom); }); });
+    if (x1 < x0) return false;
+    const W = B.o.clientWidth, H = B.o.clientHeight;
+    const cx = ((x0 + x1) / 2 - BB[0]) * S + G.L, cy = ((y0 + y1) / 2 - BB[1]) * S + G.T;
+    KS.forEach(k => { B[k].scrollLeft = cx - W / 2; B[k].scrollTop = cy - H / 2; });
+    return true;
+  }
+  function zoom(to) {
+    to = Math.max(0, Math.min(ZS.length - 1, to)); if (to === zi || !G) return;
+    const b = B.o, W = b.clientWidth, H = b.clientHeight, was = b.classList.contains('zoomed');
+    const rx = (b.scrollLeft + W / 2 - G.L) / G.cw, ry = (b.scrollTop + H / 2 - G.T) / G.ch;
+    zi = to; fitAll();
+    if (!was && aim()) return;
+    KS.forEach(k => { B[k].scrollLeft = G.L + rx * G.cw - W / 2; B[k].scrollTop = G.T + ry * G.ch - H / 2; });
+  }
+  /* 两边一起滚 */
+  let lead = null, leadT = 0;
+  KS.forEach(k => B[k].addEventListener('scroll', () => {
+    if (lead && lead !== k) return;
+    lead = k; const o = B[k === 'o' ? 'n' : 'o']; o.scrollLeft = B[k].scrollLeft; o.scrollTop = B[k].scrollTop;
+    clearTimeout(leadT); leadT = setTimeout(() => lead = null, 120);
+  }));
+
+  function style(k) {
+    const d = F[k].contentDocument; if (!d || !d.head) return;
+    let el = d.getElementById('cmp-css'); if (!el) { el = d.createElement('style'); el.id = 'cmp-css'; d.head.appendChild(el); }
+    el.textContent = CSS(focusOf()) + HL;
+  }
+  /* 样式在原型自己的脚本跑之前就放进去，开场不会先小后大 */
+  const inject = h => { const css = `<style id="cmp-css">${CSS(focusOf()) + HL}</style>`, i = h.indexOf('</head>'); return i < 0 ? css + h : h.slice(0, i) + css + h.slice(i); };
+  function load(k) {
+    return new Promise(res => { F[k].onload = () => { style(k); res(); }; F[k].srcdoc = inject(SRC[k]); });
+  }
+  async function steps(k, list, token) {
+    const w = F[k].contentWindow;
+    for (const s of list) {
+      if (token !== run) return;
+      if (typeof s === 'number') await sleep(s);
+      else if (typeof s === 'string') { try { w.__ev(s); } catch (e) { console.warn(k, s, e); } }
+      else if (s.until) { const t0 = Date.now(); while (Date.now() - t0 < (s.t || 3000)) { let ok = false; try { ok = w.__ev(s.until); } catch (e) {} if (ok) break; await sleep(50); } }
+    }
+  }
+  function mark(k) {
+    const d = F[k].contentDocument; if (!d) return;
+    const st = STOPS[cur], list = (k === 'o' ? st.hlOld : st.hlNew) || [], cls = k === 'o' ? 'cmp-o' : 'cmp-n';
+    d.querySelectorAll('.' + cls).forEach(e => e.classList.remove(cls));
+    if (focusOf() !== 'full') { d.documentElement.scrollTop = 0; d.body.scrollTop = 0; }   // 原型里的场景会把左栏滚到当前条，连带整页滚走
+    const root = d.getElementById('devRow') || d.body; if (!root) return;
+    const vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+    const up = e => { while (e && e !== root && !vis(e)) e = e.parentElement; return e && e !== root ? e : null; };
+    for (const p of list) {
+      let hits = [];
+      if (p[0] === '$') hits = [...root.querySelectorAll(p.slice(1))].filter(vis);
+      else {
+        const all = [...root.querySelectorAll('*')].filter(e => e.textContent.includes(p));
+        const deep = all.filter(e => ![...e.children].some(c => c.textContent.includes(p)));
+        const exact = all.filter(e => e.textContent.trim() === p && vis(e));
+        hits = (exact.length ? exact : deep.map(up)).filter(Boolean);
+        hits = [...new Set(hits)].filter(h => !hits.some(o => o !== h && h.contains(o)));
+      }
+      hits.slice(0, 2).forEach(e => e.classList.add(cls));
+    }
+  }
+  // 原型自己会重画（时钟、手机页），重画后马上补框，不闪
+  const OBS = {};
+  function watch(k, token) {
+    OBS[k]?.disconnect();
+    const d = F[k].contentDocument, w = F[k].contentWindow, root = d && (d.getElementById('devRow') || d.body); if (!root) return;
+    let q = 0;
+    OBS[k] = new w.MutationObserver(() => { if (q || token !== run) return; q = 1; w.requestAnimationFrame(() => { q = 0; if (token === run) mark(k); }); });
+    OBS[k].observe(root, { childList: true, subtree: true, characterData: true });
+  }
+  async function show(i) {
+    cur = (i + STOPS.length) % STOPS.length; const st = STOPS[cur], token = ++run;
+    document.querySelectorAll('#nav button').forEach((b, j) => b.classList.toggle('on', j === cur));
+    document.querySelector('#nav button.on')?.scrollIntoView({ block: 'nearest' });
+    $('cap').innerHTML = `<h2>${cur + 1}. ${st.t}<small>${st.g}</small></h2>
+      <div class="row"><b class="o">原来</b><p>${st.was}</p><b class="n">现在</b><p>${st.now}</p></div>${st.look ? `<div class="look">${st.look}</div>` : ''}`;
+    fitAll(); KS.forEach(k => P[k].classList.add('run'));
+    await Promise.all(KS.map(async k => {
+      await load(k); if (token !== run) return;
+      fitAll();
+      await sleep(900); if (token !== run) return;
+      await steps(k, k === 'o' ? st.old : (st.neo || st.old), token);
+      if (token !== run) return;
+      P[k].classList.remove('run'); mark(k); watch(k, token);
+    }));
+    if (token !== run) return;
+    fitAll(); aim();
+  }
+  let g = '';
+  STOPS.forEach((st, i) => {
+    if (st.g !== g) { g = st.g; $('nav').insertAdjacentHTML('beforeend', `<div class="g">${g}</div>`); }
+    const b = document.createElement('button'); b.innerHTML = `<i>${i + 1}</i><span>${st.t}</span>`; b.onclick = () => show(i); $('nav').appendChild(b);
+  });
+  $('prev').onclick = () => show(cur - 1);
+  $('next').onclick = () => show(cur + 1);
+  $('again').onclick = () => show(cur);
+  $('zIn').onclick = () => zoom(zi + 1);
+  $('zOut').onclick = () => zoom(zi - 1);
+  $('zVal').onclick = () => zoom(0);
+  $('seg').onclick = e => { const b = e.target.closest('button'); if (!b) return; mode = b.dataset.f;
+    document.querySelectorAll('#seg button').forEach(x => x.classList.toggle('on', x === b));
+    KS.forEach(style); fitAll(); setTimeout(fitAll, 800); };   // 换回原型自己的缩放时机身有 0.7 秒的过渡
+  const NAVK = 'cmp-nav';
+  function setNav(on) { document.body.classList.toggle('nonav', !on); $('navT').classList.toggle('on', on);
+    try { localStorage.setItem(NAVK, on ? '1' : '0'); } catch (e) {} fitAll(); }
+  $('navT').onclick = () => setNav(document.body.classList.contains('nonav'));
+  try { if (localStorage.getItem(NAVK) === '0') setNav(false); } catch (e) {}
+  addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === 'ArrowDown') { e.preventDefault(); show(cur + 1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); show(cur - 1); }
+    else if (e.key === '+' || e.key === '=') zoom(zi + 1);
+    else if (e.key === '-' || e.key === '_') zoom(zi - 1);
+    else if (e.key === '0') zoom(0);
+  });
+  addEventListener('resize', fitAll);
+  window.__cmp = { show, zoom, setNav, get cur() { return cur; }, get busy() { return document.querySelectorAll('.pane.run').length > 0; }, get S() { return S; }, F };
+  show(0);
+})();
+</script></body></html>

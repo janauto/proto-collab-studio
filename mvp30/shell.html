@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PISEN Next MVP · 交互原型（按 3.0 复刻）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@200;300;400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+{{CSS}}
+</style>
+</head>
+<body>
+<header id="top">
+  <span class="mk"><u></u><i></i></span>
+  <div><b>PISEN Next MVP · 交互原型</b><small>按磁吸背夹 3.0 复刻 · 480 × 600 触摸屏 · 左键 ✓ / 右键 × + 侧边 AI 键 + 音量 · 背夹 + iPhone</small></div>
+  <span class="grow"></span>
+  <button class="tag" id="chainBtn">链路说明</button>
+  <button class="tag" id="refBtn" title="复制当前这一屏的场景、页面和状态编号，贴给 AI 做针对性修改">复制当前屏给 AI</button>
+  <a class="tag hm" href="#spec">设计口径 ↓</a>
+  <span class="tag">2026-11-27 · 配对链路已理清</span>
+</header>
+
+<main id="pt">
+  <aside id="left" class="card pn">
+    <h3>自动演示 <em id="demoN"></em></h3>
+    <div class="ctl">
+      <button class="ib pr" id="dPlay">▶ 自动演示</button>
+      <button class="ib" id="dNext">下一步</button>
+      <button class="ib" id="dReset">从关机重来</button>
+    </div>
+    <div class="steps" id="steps"></div>
+    <div id="scenes"></div>
+  </aside>
+
+  <section id="stage">
+    <div id="devRow">
+    <div id="devWrap">
+      <div id="dev" class="mvp">
+        <button class="key side" id="kVU" aria-label="音量 +"></button>
+        <button class="key side" id="kVD" aria-label="音量 −"></button>
+        <button class="key side" id="kA" aria-label="侧边 AI 键：按住说话，松开发送"></button>
+        <div id="face">
+          <div id="leds"><i id="ledW" title="白灯：AI 在听"></i><i id="ledY" title="黄灯：录音中"></i></div>
+          <div id="glass"><div id="host"></div></div>
+          <div id="keys">
+            <button class="key" id="kL" aria-label="左键 ✓：单按确认 · 按住 1–3 秒录音"><i></i></button>
+            <button class="key" id="kR" aria-label="右键 ×：单按退一步 / 先放着"></button>
+          </div>
+        </div>
+        <svg id="hand" viewBox="0 0 120 160" aria-hidden="true"><path d="M36 152c-11-9-23-31-27-49-2-9 9-13 13-5l8 15V36c0-11 15-11 15 0v36h3V21c0-11 15-11 15 0v51h3V29c0-11 15-11 15 0v49h3V46c0-11 14-11 14 0v60c0 22-12 37-22 46z"/></svg>
+        <i id="nfcWave"></i>
+      </div>
+    </div>
+    <div id="phCol"><div id="phone"><div id="pglass"><div class="ip" id="ip"></div></div></div><div class="dcap" id="phCap"></div></div>
+    </div>
+    <div class="klab">
+      <span><b>左键</b>✓ · 按住录音 <kbd>空格</kbd></span>
+      <span><b>右键</b>× · 退一步 <kbd>Enter</kbd> <kbd>X</kbd></span>
+      <span><i class="dot"></i><b>侧边 AI 键</b>按住说话 <kbd>A</kbd></span>
+      <span><b>音量</b><kbd>↑</kbd><kbd>↓</kbd></span>
+      <span class="ratio" id="ratio" title="屏幕显示区面积 ÷ 机身正面外框面积（示意，非 ID 尺寸）"></span>
+    </div>
+    <p id="hint"></p>
+    <div class="segc" id="posture">
+      <button data-p="self" class="on">拿在手里 · 朝自己</button>
+      <button data-p="up">扣在桌上 · 朝天</button>
+      <button data-p="out">朝外</button>
+
+    </div>
+    <div class="tools">
+      <button class="ib" id="palm" title="快捷键 H">✋ 手掌盖住屏幕（熄屏）</button>
+      <button class="ib" id="simCall" hidden>模拟来电</button>
+      <button class="ib" id="tNfc" title="对方 iPhone 碰一碰背夹背面">对方碰一碰</button>
+      <button class="ib" id="tStr" title="别人的手机用蓝牙工具来连这台已绑定的背夹">陌生手机来连</button>
+      <label>下次按住 AI 键说
+        <select id="aiPick">
+          <option value="auto">按顺序轮换</option>
+          <option value="ask">问日程：下一场会</option>
+          <option value="ride">叫个车去晚饭的地方</option>
+          <option value="price">看看周五去上海的机票</option>
+          <option value="badge">出示我的名片</option>
+          <option value="fail">没听清</option>
+        </select>
+      </label>
+<label hidden>天气 <select id="wx"><option value="cloud">多云 18°</option></select></label>
+      <label><input type="checkbox" id="optNight"> 夜间 / 勿扰</label>
+      <label><input type="checkbox" id="optLink"> 手机断开</label>
+      <label><input type="checkbox" id="optLow"> 电量低</label>
+    </div>
+    <div id="chan"><span data-c="scr">屏幕</span><span data-c="led">导光</span><span data-c="hap">振动</span><span data-c="snd">声音</span></div>
+    <div id="chanT"></div>
+  </section>
+
+  <aside id="right">
+    <div class="card pn">
+      <h3>此刻 <em id="nowLv"></em></h3>
+      <div class="bindst" id="bindSt" title="三层绑定：账号（云端）· 蓝牙配对（背夹 ↔ 这台 iPhone）· 通知共享（ANCS）"></div>
+      <div class="nowt" id="nowT"></div>
+      <div id="nowK"></div>
+    </div>
+    <div class="card pn mcpc">
+      <h3>MCP 调用 <em>这一步背后调了什么</em></h3>
+      <div id="mcpLog" class="mcpl"></div>
+    </div>
+    <div class="card pn">
+      <h3>按住计时 <em>按住时实时走</em></h3>
+      <div class="tlk">
+        <div class="tlh"><span class="kic cap"></span><b>左键 ✓</b><em id="tLv">0.0 s</em></div>
+        <div class="tlb" id="tLb">
+          <div class="z" style="left:0;width:20%">短按</div>
+          <div class="z r" style="left:20%;width:40%">松开 = 录音</div>
+          <div class="z x" style="left:60%;width:40%">松开 = 取消</div>
+          <div class="fill" id="tLf"></div><i class="nd" id="tLn"></i>
+        </div>
+        <p class="tlx" id="tLx"></p>
+      </div>
+      <div class="tlk">
+        <div class="tlh"><span class="kic ai"></span><b>侧边 AI 键</b><em id="tAv">0.0 s</em></div>
+        <div class="tlb" id="tAb">
+          <div class="z" style="left:0;width:16.7%">短按</div>
+          <div class="z ai" style="left:16.7%;width:83.3%">按住 = AI 在听，松开发送</div>
+          <div class="fill" id="tAf"></div><i class="nd" id="tAn"></i>
+        </div>
+        <p class="tlx" id="tAx"></p>
+      </div>
+    </div>
+    <div class="card pn why" id="why"></div>
+    <div class="card pn" id="chain"></div>
+  </aside>
+</main>
+
+<section id="spec">
+  <div class="eyebrow">PISEN Next MVP · <b>设计口径</b> · 2026-11-27 · 按磁吸背夹 3.0 复刻</div>
+  <h1 class="hero">一台背夹，一个账号，<br>三颗键，<em>MCP 替你办事</em>。</h1>
+  <p class="lede">界面、菜单栏、推送卡都沿用 3.0，<b>不放公仔</b>（11-27 定）；只做 MVP 能走通的链路：<b>录音 + 钉钉会议 / 打车 / 比价 / 数字工牌</b>。键位按《AI录音卡 &amp; 充电底座 CMF 图》：正面屏下左键 ✓、右键 ×，右侧边橙色 AI 键，左侧边音量 + / −，顶边没有键，屏幕可触摸。3.0 的探索模式、表盘、快递取件码、电话代接、番茄钟、底座不在这一版里。</p>
+
+  <div class="sec"><div class="no">01</div><div>
+    <h2>四层结构（照 3.0）</h2>
+    <div class="card tw"><table class="t">
+      <tr><th>层</th><th>是什么</th><th>放什么</th></tr>
+      <tr><td><b>第一层</b></td><td>首屏（常驻）</td><td>时间 → 两句话（左边助理说事实，右边分身给建议，按钮在分身那句里）；车在路上、录音中时时间下面多一行</td></tr>
+      <tr><td><b>第二层</b></td><td>菜单栏：消息 · 主页 · 我的 · 记录</td><td>消息 = 助理的建议和已处理；我的 = 日程（来自钉钉日历）和待办；记录 = 听记和对话。<b>代替上一版的首屏左右翻 6 页</b></td></tr>
+      <tr><td><b>第三层</b></td><td>详情</td><td>纪要三句话与全文、日程详情、设备与账号</td></tr>
+      <tr><td><b>第四层</b></td><td>操作卡 / 交给手机</td><td>钉钉入会、估价卡、3 个航班方案、工牌；入会、付款、订票都在手机上的官方 App 里完成</td></tr>
+    </table></div>
+  </div></div>
+
+  <div class="sec"><div class="no">02</div><div>
+    <h2>三颗键各管什么</h2>
+    <div class="card tw"><table class="t">
+      <tr><th>键</th><th>短按</th><th>按住</th></tr>
+      <tr><td><b>左键 ✓</b>（正面左）</td><td class="y">眼前这张卡的白色按钮（确认）；录音中 = 标记重点；首页没有卡 = 亮出工牌；配对时 = 配对码一样</td><td>1–3 秒松开 = 开始 / 结束录音；3–5 秒 = 取消；恢复出厂确认时按满 5 秒</td></tr>
+      <tr><td><b>右键 ×</b>（正面右）</td><td class="y">退一步；有卡先关卡（先放着，不算决定）</td><td>不响应</td></tr>
+      <tr><td><b>AI 键</b>（右侧边 · 星宇橙）</td><td>提示「按住说话」</td><td class="y">≥ 0.5 秒开始听（屏幕上方白灯亮），松开发送；只听懂问日程、打车、比价、出示名片</td></tr>
+      <tr><td><b>音量 + / −</b>（左侧边）</td><td colspan="2">调播报音量，屏幕左边出一根音量条</td></tr>
+      <tr><td><b>两颗键同按 2 秒</b></td><td colspan="2">开机 / 关机（关机先确认）</td></tr>
+    </table></div>
+    <p style="margin-top:14px">3.0 的「圆键按住 = AI」挪到侧边 AI 键；3.0 的「长条键按住录音」原样给左键。屏幕底部的白色按钮正对左键，灰色正对右键：点屏幕和按键一样。<span class="pend">✓ 在左还是在右、音量键在哪一侧，待定</span></p>
+  </div></div>
+
+  <div class="sec"><div class="no">03</div><div>
+    <h2>配对与绑定：一台背夹只绑一个账号</h2>
+    <p>把「绑定」分成三层，<b>以云端账号为准，背夹端强制执行</b>。只要有一层没清干净，就会出现「账号显示已解绑，但手机还连着」或「背夹还认旧手机」。</p>
+    <div class="card tw"><table class="t">
+      <tr><th>层</th><th>绑的是什么</th><th>谁说了算</th><th>怎么解</th></tr>
+      <tr><td><b>账号绑定</b></td><td>设备 ID ↔ 用户账号</td><td>云端</td><td>App 里点「解绑」；或恢复出厂后由原账号确认 / 客服审核释放</td></tr>
+      <tr><td><b>蓝牙配对 Bond</b></td><td>背夹 ↔ 这台 iPhone 的加密密钥</td><td>背夹 Flash 与 iPhone</td><td>背夹删除密钥；iPhone 里「忽略此设备」（只能用户自己点）</td></tr>
+      <tr><td><b>通知共享 ANCS</b></td><td>iPhone 是否把系统通知给背夹</td><td>用户在 iOS 里</td><td>用户关开关或忽略设备</td></tr>
+    </table></div>
+    <div class="card tw" style="margin-top:14px"><table class="t">
+      <tr><th>首次绑定</th><th>背夹</th><th>iPhone / 云端</th></tr>
+      <tr><td>1 开机</td><td>没有绑定记录 → 打个招呼 → 配对模式，屏幕上有设备 ID 和二维码</td><td>App 已登录账号 A</td></tr>
+      <tr><td>2 添加设备</td><td>「有一台 iPhone 在连我」</td><td>按服务 UUID 只扫 PISEN 背夹，读广播里的设备 ID；云端查这台有没有主人，<b>有主人就停</b>，提示先在原账号解绑</td></tr>
+      <tr><td>3 配对码</td><td>显示 6 位数，<b>左键 ✓ = 一样</b></td><td>iOS 弹「蓝牙配对请求」同一组数，点「配对」</td></tr>
+      <tr><td>4 令牌</td><td>用出厂密钥离线核对一次性令牌，写入「已绑定账号 A + 这台手机」</td><td>云端签发令牌（账号 A、设备 ID、约 5 分钟有效、只用一次），App 写进背夹；云端登记「A 持有」</td></tr>
+      <tr><td>5 通知</td><td>订阅 ANCS，等用户允许 → 收到测试通知</td><td>iOS 弹「允许接收你的 iPhone 通知」；不允许也能用，只是收不到通知</td></tr>
+      <tr><td>6 运行中</td><td>认识 AI 键、左键 → 首屏</td><td>按需授权：钉钉日历、位置、滴滴、飞猪 / 途牛 / 同程（都能跳过）</td></tr>
+    </table></div>
+    <div class="card tw" style="margin-top:14px"><table class="t">
+      <tr><th>背夹端强制</th><th>说明</th></tr>
+      <tr><td>已绑定不进普通配对模式</td><td>广播只让已绑定的手机连（Filter Accept List / 定向广播），或仍广播但拒绝所有新的配对请求；原型里点「陌生手机来连」看背夹怎么拒</td></tr>
+      <tr><td>只接受原手机的加密连接</td><td>没配对过的手机要求配对，直接拒绝</td></tr>
+      <tr><td>令牌只用一次</td><td>过期或重复用都作废；所有写入走加密连接、带防重放随机数或时间戳</td></tr>
+      <tr><td>进配对模式要实体操作</td><td>恢复出厂：设置 › 设备与账号 › 恢复出厂，按住左键 5 秒；背夹上不能直接解绑（别人捡到也解不了）</td></tr>
+    </table></div>
+    <div class="card tw" style="margin-top:14px"><table class="t">
+      <tr><th>解绑与异常</th><th>怎么走</th></tr>
+      <tr><td>正常解绑（背夹在身边）</td><td>App 点解绑 → 云端核权限 → BLE 发带云端签名的解绑命令 → 背夹删 Bond、清账号和设置、断开、回配对模式 → 云端标「未绑定」→ App 提示到 设置 › 蓝牙 里<b>忽略此设备</b></td></tr>
+      <tr><td>背夹不在身边</td><td>云端先标「待解绑」，背夹下次连上时自己清除；背夹确认前，别的账号也绑不了</td></tr>
+      <tr><td>换手机</td><td>新 iPhone 登录同一账号 → 云端核验 → 换机命令（云端签名）让背夹删掉旧手机的 Bond → 和新手机配对</td></tr>
+      <tr><td>忘了账号 / 二手转让</td><td>背夹恢复出厂清本地绑定；云端标「待重新认领」，原账号在 App 里确认释放，或客服核对购买凭证、序列号后释放</td></tr>
+      <tr><td>长期离线</td><td>本地仍保持绑定，不因断网解绑；连上时上报设备 ID、绑定状态、固件版本，和云端对账，以云端为准</td></tr>
+    </table></div>
+    <p style="margin-top:14px">状态机：<b>UNBOUND → PAIRING → BOUND_ACTIVE → UNBINDING_PENDING → UNBOUND</b>。新增 GATT 特征值：Device Info（读）· Bind Request（写）· Bind Result（通知）· Unbind Command（写）· State（读 / 通知）。详见 <code>mvp30/配对与绑定链路.md</code>。</p>
+  </div></div>
+
+  <div class="sec"><div class="no">04</div><div>
+    <h2>什么时候推什么</h2>
+    <div class="card tw"><table class="t">
+      <tr><th>推送</th><th>门槛（都满足才推）</th><th>左键 ✓ 之后</th></tr>
+      <tr><td><b>钉钉会议</b> P0</td><td>日历里有会、带钉钉入会链接；开始前 5 分钟；你没在别的会里</td><td>回执「已接受」→ 打开手机钉钉 →「已转到钉钉」（企业应用接入才写「已入会」）</td></tr>
+      <tr><td><b>打车</b> P1</td><td>日历里有带地点的安排；相距 > 1.5 公里；高德路程 + 10 分钟余量算出发时间，提前 10 分钟推；这一程没叫过车</td><td>估价卡 → 确认才下单 → 每 30 秒查单 → 接单 / 到达 / 行程中 → 滴滴 App 付款</td></tr>
+      <tr><td><b>比价</b> P1</td><td>日历或纪要里有异地安排、还没订票；14 天内、4 小时外；> 800 公里先比机票</td><td>3 个方案（飞猪 / 途牛 / 同程）→ 选一个交接到平台详情页，不在背夹上下单</td></tr>
+    </table></div>
+    <p style="margin-top:14px">一次只出一张；开会、勿扰时先攒着；数值都是原型假设，<span class="pend">要用内部试用的接受率来调</span>。</p>
+  </div></div>
+
+  <div class="sec"><div class="no">05</div><div>
+    <h2>链路决定做不做</h2>
+    <p>右上角「链路说明」里每条都写清：经过哪些环节、门槛是什么、不通时怎么降级，还能逐条关掉看降级后的样子。MVP 的链路：配对与绑定、钉钉日历 MCP、滴滴 Pro 版 MCP、高德、飞猪 FlyAI / 途牛 / 同程、录音转写、数字工牌 NFC、iPhone 通知 ANCS。</p>
+    <p style="margin-top:10px"><b>MCP 是这一版的重点</b>：右栏「MCP 调用」按顺序列出每一步背后调了哪个 MCP 的哪个工具、拿到什么（get_calendar_detail、respond(accepted)、maps_direction_driving、taxi_estimate / create_order / query_order / cancel_order、search-flight、jumpUrl…）；首屏没事时助理说清「到点我来办什么」；应用与设置第一组就是「MCP 能办的事」，点一下直接进钉钉会议、打车、比价。<b>生活 / 探索模式不做</b>，控制中心再往下拉也不会切模式。</p>
+<p class="foot">屏幕按 480 × 600 逻辑像素（3.0 的设计画布）。画面由 HTML 渲染，用来确认结构、文案和链路；人名、日程、价格都是示例数据。</p>
+  </div></div>
+</section>
+<div id="chainM" hidden></div>
+{{JS}}
+</body>
+</html>
